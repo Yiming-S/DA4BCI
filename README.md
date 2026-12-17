@@ -133,7 +133,7 @@ Report issues with a minimal simulated example, input dimensions and package ver
 
 ## Authors and citation
 
-- [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · yiming.shen001@umb.edu
+- [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · sym0574@gmail.com
 - David Degras · david.degras@umb.edu
 
 If you used version 0.2.0 of the R package, cite the archived release.

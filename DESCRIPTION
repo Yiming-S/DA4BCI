@@ -3,7 +3,7 @@ Title: Domain Adaptation for Electroencephalography in Brain-Computer Interfaces
 Version: 0.2.0
 Authors@R:
     c(
-        person("Yiming", "Shen", email = "yiming.shen001@umb.edu", role = c("aut", "cre"),
+        person("Yiming", "Shen", email = "sym0574@gmail.com", role = c("aut", "cre"),
                comment = c(ORCID = "0009-0004-6282-3755")),
         person("David", "Degras", email = "david.degras@umb.edu", role = "aut",
                comment = c(ORCID = "0000-0002-7221-584X"))
