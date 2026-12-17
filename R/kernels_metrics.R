@@ -150,12 +150,11 @@ sigma_med <- function(X, Y, m = 400, seed = 0) {
 #'
 #' @param source Numeric matrix (n_s × p).
 #' @param target Numeric matrix (n_t × p) with the same number of columns.
-#' @param eps Retained for compatibility with earlier calls. All negative
-#'   squared distances caused by floating-point roundoff are clamped to zero.
-#'
+#' @param eps Retained for compatibility. The roundoff check uses machine precision.
 #' @details
-#' Uses the identity \eqn{\|x-y\|^2 = \|x\|^2+\|y\|^2-2x^\top y}. Squared distances
-#' below zero are clamped to zero before taking the square root.
+#' Squared distances are computed from norms and inner products. For nearly
+#' coincident rows, the subtraction can lose significant digits. These pairs
+#' are recomputed from coordinate differences so small distances are preserved.
 #'
 #' @return Numeric matrix (n_s × n_t) of Euclidean distances.
 #'
@@ -168,15 +167,30 @@ sigma_med <- function(X, Y, m = 400, seed = 0) {
 #' @export
 #'
 compute_distance_matrix <- function(source, target, eps = 1e-12) {
-  cross_term <- source %*% t(target)
-  source_norms <- rowSums(source^2)
-  target_norms <- rowSums(target^2)
+  source <- as.matrix(source)
+  target <- as.matrix(target)
+  storage.mode(source) <- storage.mode(target) <- "double"
+  if (ncol(source) != ncol(target)) stop("Feature counts must match.")
+  scale2 <- outer(rowSums(source^2), rowSums(target^2), "+")
+  d2 <- scale2 - 2 * tcrossprod(source, target)
 
-  d2 <- outer(source_norms, target_norms, "+") - 2 * cross_term  # squared distances
-
-  # Clamp cancellation errors and set exact self-distances.
-  d2 <- pmax(d2, 0)
-  if (identical(source, target)) diag(d2) <- 0
+  # This threshold selects pairs to recompute. It never rounds a distance to zero.
+  bound <- 8 * max(1L, ncol(source)) * .Machine$double.eps
+  close <- d2 <= bound * scale2
+  if (identical(source, target)) {
+    diag(d2) <- 0
+    diag(close) <- FALSE
+  }
+  idx <- which(close)
+  if (length(idx)) {
+    # Bound temporary storage even for many repeated observations.
+    for (start in seq.int(1L, length(idx), by = 4096L)) {
+      block <- idx[start:min(start + 4095L, length(idx))]
+      ij <- arrayInd(block, dim(d2))
+      diff <- source[ij[, 1], , drop = FALSE] - target[ij[, 2], , drop = FALSE]
+      d2[block] <- rowSums(diff^2)
+    }
+  }
   sqrt(d2)
 }
 

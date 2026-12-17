@@ -35,7 +35,10 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="da4bci-development-version">DA4BCI (development version)<a class="anchor" aria-label="anchor" href="#da4bci-development-version"></a></h2>
-<ul><li>PT now uses a symmetric similarity transform to compute the principal square root, including when the two covariance matrices do not commute.</li>
+<ul><li>The supported R version now starts at 4.4.0 to match current MASS builds.</li>
+<li>Pairwise distances recompute nearly coincident rows from coordinate differences.</li>
+<li>The EEG tutorial compares a source-only classifier with CORAL, SA and PT. The quick start uses both returned matrices for every comparison.</li>
+<li>PT now uses a symmetric similarity transform to compute the principal square root, including when the two covariance matrices do not commute.</li>
 <li>
 <code><a href="../reference/evaluate_shift.html">evaluate_shift()</a></code> now reports MMD at bandwidth 1. Older values labeled MMD were squared. <code><a href="../reference/compute_mmd.html">compute_mmd()</a></code> still returns MMD squared.</li>
 <li>TCA uses a symmetric reduction of the generalized eigenproblem. MIDA uses the leading eigenvectors of the centered dependence and variance objective. Use the dependence-minimizing mode for domain invariance.</li>

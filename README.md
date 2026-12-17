@@ -1,58 +1,64 @@
 # DA4BCI
 
-EEG features can shift between recording sessions or participants, making it harder to reuse a trained decoder. **DA4BCI lets you compare 10 domain adaptation methods in R and measure the shift before and after alignment.**
+[![Tests](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml) [![R version](https://img.shields.io/badge/R-4.4.0%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md) [![Documentation](https://img.shields.io/badge/docs-R_reference-325570)](https://yiming-s.github.io/DA4BCI/reference/) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md)
 
-[Quick start](#quick-start) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [DA4BCI-Python](https://github.com/Yiming-S/DA4BCI-Python) · [Citation](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff)
+EEG features can shift across recording sessions or participants. **DA4BCI lets you compare 10 domain adaptation methods in R and measure how the distributions change.**
 
-![Source and target EEG features from two sessions and example alignment methods](man/figures/da4bci-cover.svg)
+[Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python version](https://github.com/Yiming-S/DA4BCI-Python) · [Citation](#authors-and-citation)
+
+![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876.](man/figures/da4bci-cover.svg)
+
+The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.
 
 ## Installation
 
-Use R 3.5.0 or later. From an R session, run
+Use R 4.4.0 or later. The current CRAN builds of [MASS](https://cran.r-project.org/package=MASS) and [transport](https://cran.r-project.org/package=transport) require R 4.4.0 and 4.1 respectively. The examples were tested locally with R 4.4.2. Run this in R.
 
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
 remotes::install_github("Yiming-S/DA4BCI")
+library(DA4BCI)
+packageVersion("DA4BCI")
 ```
 
 ## Quick start
 
-Start after feature extraction, before training or evaluating a classifier. Use two numeric matrices with one observation per row and the same features in the same column order. The source contains earlier recordings. The target contains the recordings you want to adapt to.
+Start with **two numeric feature matrices**. Each row is a trial. Keep the same columns in the same order. The two domains can have different numbers of trials. For raw EEG files, start with the [feature extraction example](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md).
 
-This example changes the scales of three features. CORAL uses unlabeled target observations to match the source covariance to the target covariance.
+The example changes the scale of three features. CORAL uses unlabeled target trials to align the source covariance with the target covariance.
 
 ```r
 library(DA4BCI)
 
-# Six simulated trials per session, with the same three features.
 source_data <- rbind(c(1, 2, 3), c(2, 0, 1), c(3, 2, 0),
                      c(2, 4, 1), c(0, 2, 3), c(1, 1, 4))
 source_data <- scale(source_data, center = TRUE, scale = FALSE)
 target_data <- sweep(source_data, 2, c(2, 0.5, 1.5), "*")
-fit <- domain_adaptation(source_data, target_data, method = "coral",
-                         control = list(lambda = 1e-5))
-aligned <- fit$weighted_source_data
 
-gap <- function(x) norm(cov(x) - cov(target_data), "F")
-cat(sprintf("Before %.6f  After %.6f\n", gap(source_data), gap(aligned)))
+fit <- domain_adaptation(source_data, target_data, method = "coral")
+Xs <- fit$weighted_source_data
+Xt <- fit$target_data
+gap <- function(a, b) norm(cov(a) - cov(b), "F")
+cat(sprintf("Before %.6f  After %.6f\n",
+            gap(source_data, target_data), gap(Xs, Xt)))
 ```
 
 ```text
 Before 6.111107  After 0.000876
 ```
 
-The gap is the Frobenius norm of the difference between the two sample covariance matrices. A value of zero means that the covariances match. For other methods, use both returned matrices, `weighted_source_data` and `target_data`, since some methods transform both domains.
+The gap is the Frobenius norm of the difference between the sample covariances. **Always pair the two matrices returned by the same call.** CORAL keeps the target unchanged. SA and several other methods transform it.
 
-## Measure distribution shift
+### Measure distribution shift
 
-`distanceSummary()` compares one pair of matrices. Use the same kernel bandwidth before and after alignment to compare maximum mean discrepancy (MMD).
+Keep the same kernel bandwidth before and after CORAL when comparing maximum mean discrepancy (MMD).
 
 ```r
 bandwidth <- sigma_med(source_data, target_data)
-for (x in list(source_data, aligned)) {
-  print(distanceSummary(x, target_data, sigma = bandwidth,
-                        include = c("MMD", "Energy"), format = "table"))
+metrics <- function(a, b) {
+  unlist(distanceSummary(a, b, sigma = bandwidth, include = c("MMD", "Energy")))
 }
+round(rbind(Before = metrics(source_data, target_data), After = metrics(Xs, Xt)), 6)
 ```
 
 | Metric | Before | After CORAL |
@@ -60,30 +66,58 @@ for (x in list(source_data, aligned)) {
 | MMD | 0.207036 | 0.173156 |
 | Energy distance | 0.665737 | 0.693489 |
 
-The covariance gap and MMD decrease, while energy distance increases. To measure decoder performance, compare predictions with and without adaptation on held-out labels. Restrict target data to features available at the intended prediction time.
+Here MMD decreases while energy distance increases. Neither metric measures classification accuracy. The summary also supports `MMD2`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. `compute_mmd()` returns MMD squared. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance.
 
-The summary also supports `MMD2` (squared MMD), `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. Use `compute_distance_matrix()` for pairwise Euclidean distances. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance. `compute_mmd()` returns MMD squared.
+### Switch methods
+
+Subspace alignment (SA) below returns two 6 × 2 matrices. Comparing either output to the original three-column target would mix different feature spaces.
+
+```r
+sa <- domain_adaptation(source_data, target_data, method = "sa", control = list(k = 2))
+dim(sa$weighted_source_data)
+dim(sa$target_data)
+```
+
+## Working with EEG
+
+For example, seven channels and two frequency bands give 14 features per trial. Train a classifier on the returned source features and their original labels. Predict on the returned target features. Keep target labels for scoring.
+
+The [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) includes 45 trials from three recordings, a ridge LDA baseline, CORAL, SA and PT. After installing the package, run this command from a local copy of this repository. The included feature table works offline.
+
+```sh
+Rscript --vanilla examples/eeg/tutorial.R
+```
+
+The example uses an entire unlabeled target run during adaptation. For online use, restrict adaptation to observations available when making each prediction.
 
 ## Methods
 
-Call `domain_adaptation()` with a lowercase `method` value. For a first comparison, try CORAL for covariance shifts and SA for subspace shifts.
+[Choose a method by shift type and available labels](https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md) · [R reference](https://yiming-s.github.io/DA4BCI/reference/)
 
-| Method | Argument | Main operation |
-| --- | --- | --- |
-| Correlation Alignment | `"coral"` | Match the target covariance. |
-| Subspace Alignment | `"sa"` | Align principal subspaces. |
-| Transfer Component Analysis | `"tca"` | Learn shared kernel components. |
-| Maximum Independence Domain Adaptation | `"mida"` | Control dependence on domain labels. |
-| Geodesic Flow Kernel | `"gfk"` | Integrate along a path between subspaces. |
-| Riemannian Distance alignment | `"rd"` | Rotate covariance eigenvectors. |
-| Parallel Transport | `"pt"` | Transport the source covariance and match the target mean. |
-| Aligned Riemannian Transport | `"art"` | Align features using shrinkage estimates and Riemannian transport. |
-| Optimal Transport | `"ot"` | Map observations using a regularized transport plan. Check `converged` and `residual`. |
-| Manifold-based Multi-step Domain Adaptation | `"m3d"` | Refine alignment using source labels and target pseudo-labels. |
+Call `domain_adaptation()` with the argument shown below. Here `p` is the input feature count. The output column count applies to both matrices. None of the ten methods requires target class labels.
 
-OT now selects regularization from the data and allows 1,000 iterations. Check the returned `epsilon`, `converged` and `residual` before using the result. To reproduce the earlier settings, specify `eps` of 0.05 and `maxit` of 500.
+| Method | Argument | When to use it | Source labels | Target transformed | Columns |
+| --- | --- | --- | --- | --- | --- |
+| Correlation Alignment | `coral` | Variances or correlations change | No | No | p |
+| Subspace Alignment | `sa` | Principal directions change | No | Yes | Up to k |
+| Transfer Component Analysis | `tca` | Learn shared kernel components | No | Yes | Up to k |
+| Maximum Independence Domain Adaptation | `mida` | Control dependence on domain identity | No | Yes | Up to k |
+| Geodesic Flow Kernel | `gfk` | Integrate between PCA subspaces | No | Yes | p |
+| Riemannian Distance alignment | `rd` | Rotate covariance eigenvectors | No | No | p |
+| Parallel Transport | `pt` | Align the mean and shrinkage covariance | No | No | p |
+| Aligned Riemannian Transport | `art` | Transport shrinkage covariance estimates | No | No | p |
+| Optimal Transport | `ot` | Map observations via a transport plan | No | No | p |
+| Multi-step adaptation | `m3d` | Refine alignment using class structure | Yes | Yes | Final projection size |
 
-For M3D, pass `control = list(source_labels = y)` with one label per source row. For MIDA, use `control = list(max = FALSE)` to penalize domain dependence. The historical default emphasizes dependence. See the [method selection guide](https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md) for input formats and method assumptions.
+- M3D takes `control = list(source_labels = y)` with one label per source observation.
+- MIDA emphasizes domain dependence by default. To penalize it, use `control = list(max = FALSE)`.
+- For OT, check `converged` and `residual` before using the output. The selected regularization is returned as `epsilon`.
+
+## Validation and reproducibility
+
+[Compare R and Python](https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md) on identical features or start from the same EDF recordings. The [synthetic benchmark](https://github.com/Yiming-S/DA4BCI-Python/tree/main/benchmark) measures changes in feature distributions. Compare decoders on held-out labels when choosing a method, especially if the methods change scale or dimension.
+
+The install command above follows the default branch. To reproduce an analysis, record the commit SHA and dependency versions. Set `sha` to the full commit ID and run `remotes::install_github("Yiming-S/DA4BCI", ref = sha)`.
 
 ## Development and support
 

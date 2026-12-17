@@ -10,3 +10,4 @@
 ^_pkgdown\.yml$
 ^data/MNE-eegbci-data$
 ^tests/pic$
+^examples$

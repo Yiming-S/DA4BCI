@@ -50,51 +50,54 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="da4bci">DA4BCI<a class="anchor" aria-label="anchor" href="#da4bci"></a>
 </h1></div>
-<p>EEG features can shift between recording sessions or participants, making it harder to reuse a trained decoder. <strong>DA4BCI lets you compare 10 domain adaptation methods in R and measure the shift before and after alignment.</strong></p>
-<p><a href="#quick-start">Quick start</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://github.com/Yiming-S/DA4BCI-Python" class="external-link">DA4BCI-Python</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff" class="external-link">Citation</a></p>
+<p><a href="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="Tests"></a> <a href="#installation"><img src="https://img.shields.io/badge/R-4.4.0%2B-2557a7" alt="R version"></a> <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-13795b" alt="MIT license"></a> <a href="https://yiming-s.github.io/DA4BCI/reference/"><img src="https://img.shields.io/badge/docs-R_reference-325570" alt="Documentation"></a> <a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link"><img src="https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76" alt="Compare R and Python"></a></p>
+<p>EEG features can shift across recording sessions or participants. <strong>DA4BCI lets you compare 10 domain adaptation methods in R and measure how the distributions change.</strong></p>
+<p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://github.com/Yiming-S/DA4BCI-Python" class="external-link">Python version</a> · <a href="#authors-and-citation">Citation</a></p>
 <div class="float">
-<img src="reference/figures/da4bci-cover.svg" alt="Source and target EEG features from two sessions and example alignment methods"><div class="figcaption">Source and target EEG features from two sessions and example alignment methods</div>
+<img src="reference/figures/da4bci-cover.svg" alt="CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876."><div class="figcaption">CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876.</div>
 </div>
+<p>The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Use R 3.5.0 or later. From an R session, run</p>
+<p>Use R 4.4.0 or later. The current CRAN builds of <a href="https://cran.r-project.org/package=MASS" class="external-link">MASS</a> and <a href="https://cran.r-project.org/package=transport" class="external-link">transport</a> require R 4.4.0 and 4.1 respectively. The examples were tested locally with R 4.4.2. Run this in R.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"Yiming-S/DA4BCI"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"Yiming-S/DA4BCI"</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://yiming-s.github.io/DA4BCI/">DA4BCI</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"DA4BCI"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<p>Start after feature extraction, before training or evaluating a classifier. Use two numeric matrices with one observation per row and the same features in the same column order. The source contains earlier recordings. The target contains the recordings you want to adapt to.</p>
-<p>This example changes the scales of three features. CORAL uses unlabeled target observations to match the source covariance to the target covariance.</p>
+<p>Start with <strong>two numeric feature matrices</strong>. Each row is a trial. Keep the same columns in the same order. The two domains can have different numbers of trials. For raw EEG files, start with the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">feature extraction example</a>.</p>
+<p>The example changes the scale of three features. CORAL uses unlabeled target trials to align the source covariance with the target covariance.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://yiming-s.github.io/DA4BCI/">DA4BCI</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Six simulated trials per session, with the same three features.</span></span>
 <span><span class="va">source_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>                     <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">source_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale</a></span><span class="op">(</span><span class="va">source_data</span>, center <span class="op">=</span> <span class="cn">TRUE</span>, scale <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">target_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">source_data</span>, <span class="fl">2</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>, <span class="st">"*"</span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/domain_adaptation.html">domain_adaptation</a></span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span>, method <span class="op">=</span> <span class="st">"coral"</span>,</span>
-<span>                         control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lambda <span class="op">=</span> <span class="fl">1e-5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">aligned</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">weighted_source_data</span></span>
 <span></span>
-<span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/norm.html" class="external-link">norm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">target_data</span><span class="op">)</span>, <span class="st">"F"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Before %.6f  After %.6f\n"</span>, <span class="fu">gap</span><span class="op">(</span><span class="va">source_data</span><span class="op">)</span>, <span class="fu">gap</span><span class="op">(</span><span class="va">aligned</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/domain_adaptation.html">domain_adaptation</a></span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span>, method <span class="op">=</span> <span class="st">"coral"</span><span class="op">)</span></span>
+<span><span class="va">Xs</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">weighted_source_data</span></span>
+<span><span class="va">Xt</span> <span class="op">&lt;-</span> <span class="va">fit</span><span class="op">$</span><span class="va">target_data</span></span>
+<span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/norm.html" class="external-link">norm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>, <span class="st">"F"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Before %.6f  After %.6f\n"</span>,</span>
+<span>            <span class="fu">gap</span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span><span class="op">)</span>, <span class="fu">gap</span><span class="op">(</span><span class="va">Xs</span>, <span class="va">Xt</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre class="text"><code>Before 6.111107  After 0.000876</code></pre>
-<p>The gap is the Frobenius norm of the difference between the two sample covariance matrices. A value of zero means that the covariances match. For other methods, use both returned matrices, <code>weighted_source_data</code> and <code>target_data</code>, since some methods transform both domains.</p>
-</div>
-<div class="section level2">
-<h2 id="measure-distribution-shift">Measure distribution shift<a class="anchor" aria-label="anchor" href="#measure-distribution-shift"></a>
-</h2>
-<p><code><a href="reference/distanceSummary.html">distanceSummary()</a></code> compares one pair of matrices. Use the same kernel bandwidth before and after alignment to compare maximum mean discrepancy (MMD).</p>
+<p>The gap is the Frobenius norm of the difference between the sample covariances. <strong>Always pair the two matrices returned by the same call.</strong> CORAL keeps the target unchanged. SA and several other methods transform it.</p>
+<div class="section level3">
+<h3 id="measure-distribution-shift">Measure distribution shift<a class="anchor" aria-label="anchor" href="#measure-distribution-shift"></a>
+</h3>
+<p>Keep the same kernel bandwidth before and after CORAL when comparing maximum mean discrepancy (MMD).</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bandwidth</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sigma_med.html">sigma_med</a></span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span><span class="op">)</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">x</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">source_data</span>, <span class="va">aligned</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="reference/distanceSummary.html">distanceSummary</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">target_data</span>, sigma <span class="op">=</span> <span class="va">bandwidth</span>,</span>
-<span>                        include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MMD"</span>, <span class="st">"Energy"</span><span class="op">)</span>, format <span class="op">=</span> <span class="st">"table"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
+<span><span class="va">metrics</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="reference/distanceSummary.html">distanceSummary</a></span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span>, sigma <span class="op">=</span> <span class="va">bandwidth</span>, include <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"MMD"</span>, <span class="st">"Energy"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>Before <span class="op">=</span> <span class="fu">metrics</span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span><span class="op">)</span>, After <span class="op">=</span> <span class="fu">metrics</span><span class="op">(</span><span class="va">Xs</span>, <span class="va">Xt</span><span class="op">)</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <thead><tr>
 <th>Metric</th>
@@ -114,79 +117,142 @@
 </tr>
 </tbody>
 </table>
-<p>The covariance gap and MMD decrease, while energy distance increases. To measure decoder performance, compare predictions with and without adaptation on held-out labels. Restrict target data to features available at the intended prediction time.</p>
-<p>The summary also supports <code>MMD2</code> (squared MMD), <code>PAD</code>, <code>Geodesic</code>, <code>Mahalanobis</code> and <code>Wasserstein</code>. Use <code><a href="reference/compute_distance_matrix.html">compute_distance_matrix()</a></code> for pairwise Euclidean distances. <code><a href="reference/evaluate_shift.html">evaluate_shift()</a></code> reports MMD with bandwidth 1 and Wasserstein distance. <code><a href="reference/compute_mmd.html">compute_mmd()</a></code> returns MMD squared.</p>
+<p>Here MMD decreases while energy distance increases. Neither metric measures classification accuracy. The summary also supports <code>MMD2</code>, <code>PAD</code>, <code>Geodesic</code>, <code>Mahalanobis</code> and <code>Wasserstein</code>. <code><a href="reference/compute_mmd.html">compute_mmd()</a></code> returns MMD squared. <code><a href="reference/evaluate_shift.html">evaluate_shift()</a></code> reports MMD with bandwidth 1 and Wasserstein distance.</p>
+</div>
+<div class="section level3">
+<h3 id="switch-methods">Switch methods<a class="anchor" aria-label="anchor" href="#switch-methods"></a>
+</h3>
+<p>Subspace alignment (SA) below returns two 6 × 2 matrices. Comparing either output to the original three-column target would mix different feature spaces.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sa</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/domain_adaptation.html">domain_adaptation</a></span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span>, method <span class="op">=</span> <span class="st">"sa"</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">sa</span><span class="op">$</span><span class="va">weighted_source_data</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">sa</span><span class="op">$</span><span class="va">target_data</span><span class="op">)</span></span></code></pre></div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="working-with-eeg">Working with EEG<a class="anchor" aria-label="anchor" href="#working-with-eeg"></a>
+</h2>
+<p>For example, seven channels and two frequency bands give 14 features per trial. Train a classifier on the returned source features and their original labels. Predict on the returned target features. Keep target labels for scoring.</p>
+<p>The <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> includes 45 trials from three recordings, a ridge LDA baseline, CORAL, SA and PT. After installing the package, run this command from a local copy of this repository. The included feature table works offline.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> examples/eeg/tutorial.R</span></code></pre></div>
+<p>The example uses an entire unlabeled target run during adaptation. For online use, restrict adaptation to observations available when making each prediction.</p>
 </div>
 <div class="section level2">
 <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a>
 </h2>
-<p>Call <code><a href="reference/domain_adaptation.html">domain_adaptation()</a></code> with a lowercase <code>method</code> value. For a first comparison, try CORAL for covariance shifts and SA for subspace shifts.</p>
-<table class="table">
+<p><a href="https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md" class="external-link">Choose a method by shift type and available labels</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a></p>
+<p>Call <code><a href="reference/domain_adaptation.html">domain_adaptation()</a></code> with the argument shown below. Here <code>p</code> is the input feature count. The output column count applies to both matrices. None of the ten methods requires target class labels.</p>
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
 </colgroup>
 <thead><tr>
 <th>Method</th>
 <th>Argument</th>
-<th>Main operation</th>
+<th>When to use it</th>
+<th>Source labels</th>
+<th>Target transformed</th>
+<th>Columns</th>
 </tr></thead>
 <tbody>
 <tr>
 <td>Correlation Alignment</td>
-<td><code>"coral"</code></td>
-<td>Match the target covariance.</td>
+<td><code>coral</code></td>
+<td>Variances or correlations change</td>
+<td>No</td>
+<td>No</td>
+<td>p</td>
 </tr>
 <tr>
 <td>Subspace Alignment</td>
-<td><code>"sa"</code></td>
-<td>Align principal subspaces.</td>
+<td><code>sa</code></td>
+<td>Principal directions change</td>
+<td>No</td>
+<td>Yes</td>
+<td>Up to k</td>
 </tr>
 <tr>
 <td>Transfer Component Analysis</td>
-<td><code>"tca"</code></td>
-<td>Learn shared kernel components.</td>
+<td><code>tca</code></td>
+<td>Learn shared kernel components</td>
+<td>No</td>
+<td>Yes</td>
+<td>Up to k</td>
 </tr>
 <tr>
 <td>Maximum Independence Domain Adaptation</td>
-<td><code>"mida"</code></td>
-<td>Control dependence on domain labels.</td>
+<td><code>mida</code></td>
+<td>Control dependence on domain identity</td>
+<td>No</td>
+<td>Yes</td>
+<td>Up to k</td>
 </tr>
 <tr>
 <td>Geodesic Flow Kernel</td>
-<td><code>"gfk"</code></td>
-<td>Integrate along a path between subspaces.</td>
+<td><code>gfk</code></td>
+<td>Integrate between PCA subspaces</td>
+<td>No</td>
+<td>Yes</td>
+<td>p</td>
 </tr>
 <tr>
 <td>Riemannian Distance alignment</td>
-<td><code>"rd"</code></td>
-<td>Rotate covariance eigenvectors.</td>
+<td><code>rd</code></td>
+<td>Rotate covariance eigenvectors</td>
+<td>No</td>
+<td>No</td>
+<td>p</td>
 </tr>
 <tr>
 <td>Parallel Transport</td>
-<td><code>"pt"</code></td>
-<td>Transport the source covariance and match the target mean.</td>
+<td><code>pt</code></td>
+<td>Align the mean and shrinkage covariance</td>
+<td>No</td>
+<td>No</td>
+<td>p</td>
 </tr>
 <tr>
 <td>Aligned Riemannian Transport</td>
-<td><code>"art"</code></td>
-<td>Align features using shrinkage estimates and Riemannian transport.</td>
+<td><code>art</code></td>
+<td>Transport shrinkage covariance estimates</td>
+<td>No</td>
+<td>No</td>
+<td>p</td>
 </tr>
 <tr>
 <td>Optimal Transport</td>
-<td><code>"ot"</code></td>
-<td>Map observations using a regularized transport plan. Check <code>converged</code> and <code>residual</code>.</td>
+<td><code>ot</code></td>
+<td>Map observations via a transport plan</td>
+<td>No</td>
+<td>No</td>
+<td>p</td>
 </tr>
 <tr>
-<td>Manifold-based Multi-step Domain Adaptation</td>
-<td><code>"m3d"</code></td>
-<td>Refine alignment using source labels and target pseudo-labels.</td>
+<td>Multi-step adaptation</td>
+<td><code>m3d</code></td>
+<td>Refine alignment using class structure</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Final projection size</td>
 </tr>
 </tbody>
 </table>
-<p>OT now selects regularization from the data and allows 1,000 iterations. Check the returned <code>epsilon</code>, <code>converged</code> and <code>residual</code> before using the result. To reproduce the earlier settings, specify <code>eps</code> of 0.05 and <code>maxit</code> of 500.</p>
-<p>For M3D, pass <code>control = list(source_labels = y)</code> with one label per source row. For MIDA, use <code>control = list(max = FALSE)</code> to penalize domain dependence. The historical default emphasizes dependence. See the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md" class="external-link">method selection guide</a> for input formats and method assumptions.</p>
+<ul>
+<li>M3D takes <code>control = list(source_labels = y)</code> with one label per source observation.</li>
+<li>MIDA emphasizes domain dependence by default. To penalize it, use <code>control = list(max = FALSE)</code>.</li>
+<li>For OT, check <code>converged</code> and <code>residual</code> before using the output. The selected regularization is returned as <code>epsilon</code>.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="validation-and-reproducibility">Validation and reproducibility<a class="anchor" aria-label="anchor" href="#validation-and-reproducibility"></a>
+</h2>
+<p><a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link">Compare R and Python</a> on identical features or start from the same EDF recordings. The <a href="https://github.com/Yiming-S/DA4BCI-Python/tree/main/benchmark" class="external-link">synthetic benchmark</a> measures changes in feature distributions. Compare decoders on held-out labels when choosing a method, especially if the methods change scale or dimension.</p>
+<p>The install command above follows the default branch. To reproduce an analysis, record the commit SHA and dependency versions. Set <code>sha</code> to the full commit ID and run <code>remotes::install_github("Yiming-S/DA4BCI", ref = sha)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="development-and-support">Development and support<a class="anchor" aria-label="anchor" href="#development-and-support"></a>

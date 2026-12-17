@@ -1,5 +1,9 @@
 # DA4BCI (development version)
 
+* The supported R version now starts at 4.4.0 to match current MASS builds.
+* Pairwise distances recompute nearly coincident rows from coordinate differences.
+* The EEG tutorial compares a source-only classifier with CORAL, SA and PT.
+  The quick start uses both returned matrices for every comparison.
 * PT now uses a symmetric similarity transform to compute the principal
   square root, including when the two covariance matrices do not commute.
 * `evaluate_shift()` now reports MMD at bandwidth 1. Older values labeled

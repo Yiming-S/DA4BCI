@@ -59,8 +59,7 @@ rows of <code>source</code> and <code>target</code>.</p>
 
 
 <dt id="arg-eps">eps<a class="anchor" aria-label="anchor" href="#arg-eps"></a></dt>
-<dd><p>Retained for compatibility with earlier calls. All negative
-squared distances caused by floating-point roundoff are clamped to zero.</p></dd>
+<dd><p>Retained for compatibility. The roundoff check uses machine precision.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -69,8 +68,9 @@ squared distances caused by floating-point roundoff are clamped to zero.</p></dd
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Uses the identity \(\|x-y\|^2 = \|x\|^2+\|y\|^2-2x^\top y\). Squared distances
-below zero are clamped to zero before taking the square root.</p>
+    <p>Squared distances are computed from norms and inner products. For nearly
+coincident rows, the subtraction can lose significant digits. These pairs
+are recomputed from coordinate differences so small distances are preserved.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
