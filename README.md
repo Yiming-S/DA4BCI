@@ -1,3 +1,7 @@
+If you used version 0.2.0 of the R package, cite the archived release.
+
+> Shen, Y., & Degras, D. (2026). *DA4BCI* (v0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343488](https://doi.org/10.5281/zenodo.25343488)
+
 # DA4BCI
 
 Version 0.2.0
