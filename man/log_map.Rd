@@ -19,13 +19,6 @@ Numeric (p × p) symmetric matrix in the tangent space at \code{P_omega}.
 \code{log_map} maps SPD matrix \code{P_i} to the tangent space at \code{P_omega}
 under the affine-invariant metric.
 }
-\examples{
-\dontrun{
-A <- crossprod(matrix(rnorm(25),5,5)) + diag(5)
-B <- crossprod(matrix(rnorm(25),5,5)) + diag(5)
-L <- log_map(A, B)
-}
-}
 \seealso{
 Other spd-geometry: 
 \code{\link{LW_covariance}()},

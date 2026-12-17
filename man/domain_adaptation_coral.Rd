@@ -34,36 +34,13 @@ domain shifts by matching second-order statistics (covariances) of the two datas
 }
 \examples{
 set.seed(123)
-# Define parameters for generating source and target data
-n_s <- n_t <- 10  # number of samples (in some abstract sense)
-fs <- 160         # sampling frequency
-t_seconds <- 3    # duration in seconds
+src <- matrix(rnorm(120), 24, 5)
+tgt <- matrix(rnorm(90, sd = 2), 18, 5)
+fit <- domain_adaptation_coral(src, tgt)
+dim(fit$weighted_source_data)
+dim(fit$target_data)
 
-# Calculate adjusted sample sizes (rows of the data matrix)
-adj_n_s <- n_s * fs * t_seconds
-adj_n_t <- n_t * fs * t_seconds
-
-# Generate the source data (src) and target data (tgt)
-# - Source data: random normal distribution
-# - Target data: random normal distribution with a larger standard deviation (sd = 3)
-src <- matrix(rnorm(adj_n_s * 50), adj_n_s, 50)
-tgt <- matrix(rnorm(adj_n_t * 50, sd = 3), adj_n_t, 50)
-
-# Perform CORAL domain adaptation
-da <- domain_adaptation_coral(src, tgt, lambda = 1e-5)
-Z_s <- da$weighted_source_data  # aligned source data
-Z_t <- da$target_data          # original target data (unmodified by CORAL)
-
-# Load visualization libraries
-library(ggplot2)
-library(gridExtra)
-
-# Compare distributions before and after alignment
-plots <- plot_data_comparison(src, tgt, Z_s, Z_t,
-                              description = "Normal")
-combined_plot <- grid.arrange(plots$p1, plots$p2, ncol = 2,
-                              top = paste("Method: CORAL",
-                              "Normal Dist (Another Variant)"))
-print(combined_plot)
-
+}
+\references{
+Sun, Feng and Saenko (2017). Correlation Alignment for Unsupervised Domain Adaptation. \doi{10.1007/978-3-319-58347-1_8}.
 }

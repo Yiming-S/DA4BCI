@@ -46,7 +46,6 @@ aligned feature space. This helps mitigate distribution shifts in domain adaptat
 scenarios, particularly in applications where linear subspace methods are insufficient.
 }
 \examples{
-\dontrun{
 set.seed(123)
 source_mat <- matrix(rnorm(200), nrow = 20, ncol = 10)
 target_mat <- matrix(rnorm(200, mean = 2), nrow = 20, ncol = 10)
@@ -59,6 +58,8 @@ aligned_target <- gfk_result$target_data
 # Inspect the resulting kernel
 G_matrix <- gfk_result$G
 dim(G_matrix)  # should match the feature dimension
-}
 
+}
+\references{
+Gong et al. (2012). Geodesic Flow Kernel for Unsupervised Domain Adaptation. \doi{10.1109/CVPR.2012.6247911}.
 }

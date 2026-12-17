@@ -1,5 +1,7 @@
 # DA4BCI
 
+Version 0.2.0
+
 [![Tests](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml) [![R version](https://img.shields.io/badge/R-4.4.0%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md) [![Documentation](https://img.shields.io/badge/docs-R_reference-325570)](https://yiming-s.github.io/DA4BCI/reference/) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md)
 
 EEG features can shift across recording sessions or participants. **DA4BCI lets you compare 10 domain adaptation methods in R and measure how the distributions change.**
@@ -130,6 +132,6 @@ Report issues with a minimal simulated example, input dimensions and package ver
 - [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · yiming.shen001@umb.edu
 - David Degras · david.degras@umb.edu
 
-Use the [software citation](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff) and record the exact commit used for an analysis.
+Run `citation("DA4BCI")` in R for the installed package citation. Use the [software citation](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff) and report the version or commit used in your analysis.
 
 [Project page](https://yimings.com.cn/portfolio/2024-r-package-da4bci/) · [Changes](https://github.com/Yiming-S/DA4BCI/blob/main/NEWS.md) · [MIT license](https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md)

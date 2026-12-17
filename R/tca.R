@@ -18,14 +18,15 @@
 #'   \item{eigenvalue}{Projection coefficients normalized in the centered kernel metric.}
 #' }
 #'
+#' @references
+#' Pan et al. (2011). Domain Adaptation via Transfer Component Analysis. \doi{10.1109/TNN.2010.2091281}.
+#'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' src <- matrix(rnorm(100), nrow=20, ncol=5)
 #' tgt <- matrix(rnorm(100, mean=2), nrow=20, ncol=5)
 #' res <- domain_adaptation_tca(src, tgt, k = 5, sigma = 1, mu = 0.1)
 #' str(res)
-#' }
 #'
 #' @export
 

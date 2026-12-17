@@ -28,11 +28,9 @@
 #' @return Numeric vector (length n) with weights in \eqn{[0, B]}.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(1)
 #' Xs <- matrix(rnorm(200), 20, 10); Xt <- matrix(rnorm(150, 1), 15, 10)
 #' w <- kmm_weights(Xs, Xt, B = 10); range(w)
-#' }
 #' @family domain-adaptation
 #' @seealso \code{\link{sigma_med}}, \code{\link{distanceSummary}}
 #' @export
@@ -97,11 +95,10 @@ kmm_weights <- function(Xs, Xt, sigma = NULL, B = 100, eps = NULL) {
 #'   and \code{iter} (iterations used).
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' P <- matrix(runif(50), 10, 5); P <- P/rowSums(P)
 #' out <- label_shift_em(P, rep(1/5, 5))
 #' str(out)
-#' }
 #' @family domain-adaptation
 #' @export
 #'
@@ -147,10 +144,9 @@ label_shift_em <- function(Ps_yx, pi_s, tol = 1e-7, maxit = 200) {
 #' @return List of aligned trials (same shapes as inputs).
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' tr <- replicate(5, matrix(rnorm(32*100), 32, 100), simplify = FALSE)
 #' out <- euclidean_alignment(tr)
-#' }
 #' @family domain-adaptation
 #' @export
 #'
@@ -191,10 +187,9 @@ euclidean_alignment <- function(trials, target_R = NULL) {
 #' @return List with \code{pad} and \code{err} (symmetrized error).
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' Xs <- matrix(rnorm(200), 20, 10); Xt <- matrix(rnorm(200, 1), 20, 10)
 #' proxy_a_distance(Xs, Xt)
-#' }
 #' @family domain-adaptation
 #' @export
 #'
@@ -276,12 +271,11 @@ proxy_a_distance <- function(Xs, Xt, folds = 5, ridge = 1e-3, seed = 0) {
 #'   an attribute \code{sigma_used} is attached.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 #' distanceSummary(X, Y, format = "table")
 #' distanceSummary(X, Y, include = c("PAD","MMD2","Energy","MMD",
 #'                                   "Wasserstein","Geodesic","Mahalanobis"))
-#' }
 #' @family domain-adaptation
 #' @seealso \code{\link{compute_mmd}}, \code{\link{compute_wasserstein}},
 #'   \code{\link{compute_geodesic}}, \code{\link{compute_mahalanobis}}, \code{\link{compute_energy}}
@@ -406,10 +400,9 @@ evaluate_shift <- function(source, target,
 #' @return List with \code{p1} (before) and optionally \code{p2} (after), both \code{ggplot} objects.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 2), 20, 5)
 #' out <- plot_data_comparison(X, Y, method = "pca"); print(out$p1)
-#' }
 #' @family viz-monitoring
 #' @export
 #'
@@ -482,9 +475,7 @@ plot_data_comparison <- function(source_data, target_data,
 #' @return List state to be passed to \code{\link{ph_update}}.
 #'
 #' @examples
-#' \dontrun{
 #' s <- ph_init()
-#' }
 #' @family viz-monitoring
 #' @export
 #'
@@ -508,10 +499,9 @@ ph_init <- function(delta = 0.005, lambda = 50, alpha = 0.999) {
 #' @return List with \code{state} (updated) and \code{change} (logical flag).
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' s <- ph_init()
 #' for (z in rnorm(100)) { tmp <- ph_update(s, z); s <- tmp$state }
-#' }
 #' @family viz-monitoring
 #' @export
 #'

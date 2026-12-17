@@ -31,7 +31,6 @@ If the median distance is zero (e.g., many duplicates), returns a machine-epsilo
 positive constant.
 }
 \examples{
-\dontrun{
 set.seed(42)
 X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 # Use all rows (N <= m)
@@ -39,7 +38,6 @@ sigma_all <- sigma_med(X, Y)
 
 # Subsample at most 15 rows
 sigma_sub <- sigma_med(X, Y, m = 15, seed = 1)
-}
 }
 \seealso{
 Other kernels-metrics: 

@@ -37,12 +37,10 @@ mean vectors under a Mahalanobis metric induced by a chosen covariance
 for numerical stability in medium/high dimensions.
 }
 \examples{
-\dontrun{
   set.seed(1)
   X <- matrix(rnorm(200), 20, 10)
   Y <- matrix(rnorm(150, 0.5), 15, 10)
   compute_mahalanobis(X, Y)                         # pooled covariance
   compute_mahalanobis(X, Y, covChoice = "source")   # source covariance
   compute_mahalanobis(X, Y, shrinkage_alpha = 0.1)  # mild shrinkage
-}
 }

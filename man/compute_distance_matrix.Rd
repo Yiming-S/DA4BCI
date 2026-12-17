@@ -26,10 +26,9 @@ coincident rows, the subtraction can lose significant digits. These pairs
 are recomputed from coordinate differences so small distances are preserved.
 }
 \examples{
-\dontrun{
+set.seed(42)
 A <- matrix(rnorm(15), 5, 3); B <- matrix(rnorm(12), 4, 3)
 D <- compute_distance_matrix(A, B); dim(D)
-}
 }
 \seealso{
 Other kernels-metrics: 

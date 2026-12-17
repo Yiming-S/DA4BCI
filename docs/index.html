@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>A Unified Framework for Domain Adaptation in EEG-based BCI • DA4BCI</title>
+<title>Domain Adaptation for Electroencephalography in Brain-Computer Interfaces • DA4BCI</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="A Unified Framework for Domain Adaptation in EEG-based BCI">
-<meta name="description" content="Aligns EEG feature matrices across recording sessions or participants using ten domain adaptation methods. A shared interface supports subspace, kernel, covariance and optimal transport methods. Distribution distances and diagnostic plots compare the source and target samples before and after alignment.">
-<meta property="og:description" content="Aligns EEG feature matrices across recording sessions or participants using ten domain adaptation methods. A shared interface supports subspace, kernel, covariance and optimal transport methods. Distribution distances and diagnostic plots compare the source and target samples before and after alignment.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Domain Adaptation for Electroencephalography in Brain-Computer Interfaces">
+<meta name="description" content="Aligns electroencephalography (EEG) features across sessions or participants using ten domain adaptation methods. A shared interface supports subspace, kernel, covariance and optimal transport methods. Distribution distances and diagnostic plots compare the source and target samples before and after alignment. Methods include transfer component analysis by Pan et al. (2011) &lt;doi:10.1109/TNN.2010.2091281&gt; and subspace alignment by Fernando et al. (2013) &lt;doi:10.1109/ICCV.2013.368&gt;.">
+<meta property="og:description" content="Aligns electroencephalography (EEG) features across sessions or participants using ten domain adaptation methods. A shared interface supports subspace, kernel, covariance and optimal transport methods. Distribution distances and diagnostic plots compare the source and target samples before and after alignment. Methods include transfer component analysis by Pan et al. (2011) &lt;doi:10.1109/TNN.2010.2091281&gt; and subspace alignment by Fernando et al. (2013) &lt;doi:10.1109/ICCV.2013.368&gt;.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">DA4BCI</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,7 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="da4bci">DA4BCI<a class="anchor" aria-label="anchor" href="#da4bci"></a>
 </h1></div>
+<p>Version 0.2.0</p>
 <p><a href="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="Tests"></a> <a href="#installation"><img src="https://img.shields.io/badge/R-4.4.0%2B-2557a7" alt="R version"></a> <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-13795b" alt="MIT license"></a> <a href="https://yiming-s.github.io/DA4BCI/reference/"><img src="https://img.shields.io/badge/docs-R_reference-325570" alt="Documentation"></a> <a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link"><img src="https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76" alt="Compare R and Python"></a></p>
 <p>EEG features can shift across recording sessions or participants. <strong>DA4BCI lets you compare 10 domain adaptation methods in R and measure how the distributions change.</strong></p>
 <p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://github.com/Yiming-S/DA4BCI-Python" class="external-link">Python version</a> · <a href="#authors-and-citation">Citation</a></p>
@@ -270,7 +271,7 @@
 <li>David Degras · <a href="mailto:david.degras@umb.edu" class="email">david.degras@umb.edu</a>
 </li>
 </ul>
-<p>Use the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff" class="external-link">software citation</a> and record the exact commit used for an analysis.</p>
+<p>Run <code>citation("DA4BCI")</code> in R for the installed package citation. Use the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff" class="external-link">software citation</a> and report the version or commit used in your analysis.</p>
 <p><a href="https://yimings.com.cn/portfolio/2024-r-package-da4bci/" class="external-link">Project page</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/NEWS.md" class="external-link">Changes</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link">MIT license</a></p>
 </div>
 </div>

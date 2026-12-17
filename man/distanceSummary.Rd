@@ -40,12 +40,11 @@ an attribute \code{sigma_used} is attached.
 Wasserstein, Geodesic, Mahalanobis) between \code{source} and \code{target}.
 }
 \examples{
-\dontrun{
+set.seed(42)
 X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 distanceSummary(X, Y, format = "table")
 distanceSummary(X, Y, include = c("PAD","MMD2","Energy","MMD",
                                   "Wasserstein","Geodesic","Mahalanobis"))
-}
 }
 \seealso{
 \code{\link{compute_mmd}}, \code{\link{compute_wasserstein}},

@@ -19,12 +19,6 @@ List of aligned source SPD matrices in target geometry.
 by mapping each source SPD through the log map at the source mean and exp map
 at the target mean.
 }
-\examples{
-\dontrun{
-# cov_S, cov_T as lists of SPD matrices
-out <- align_riemannian_transport(cov_S, cov_T)
-}
-}
 \seealso{
 Other spd-geometry: 
 \code{\link{LW_covariance}()},

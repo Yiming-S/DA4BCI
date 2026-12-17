@@ -26,10 +26,9 @@ List with \code{pad} and \code{err} (symmetrized error).
 reports PAD \eqn{= 4\,\mathrm{acc} - 2 = 2(1 - 2\,\mathrm{err})}.
 }
 \examples{
-\dontrun{
+set.seed(42)
 Xs <- matrix(rnorm(200), 20, 10); Xt <- matrix(rnorm(200, 1), 20, 10)
 proxy_a_distance(Xs, Xt)
-}
 }
 \seealso{
 Other domain-adaptation: 

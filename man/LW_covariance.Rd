@@ -20,12 +20,6 @@ toward the identity, robust for high-dimensional/small-sample settings.
 Centers columns, forms sample covariance, estimates shrinkage intensity, and
 returns the shrunk covariance.
 }
-\examples{
-\dontrun{
-X <- matrix(rnorm(200), 20, 10)
-S <- LW_covariance(X); dim(S)
-}
-}
 \seealso{
 Other spd-geometry: 
 \code{\link{align_riemannian_transport}()},

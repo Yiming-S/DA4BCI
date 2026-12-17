@@ -72,34 +72,15 @@
 #' }
 #'
 #' @references
-#' Yair, O., Ben-Chen, M., & Talmon, R. (2019).
-#' *Parallel transport on the cone manifold of SPD matrices for domain adaptation.*
-#' IEEE Transactions on Signal Processing, 67(7), 1797–1811.
+#' Pan et al. (2011). Domain Adaptation via Transfer Component Analysis. \doi{10.1109/TNN.2010.2091281}.
 #'
-#' Luo, T., Zhang, J., Qiu, Y., *et al.* (2024).
-#' *M3D: Manifold-based domain adaptation with dynamic distribution for non-deep
-#' transfer learning in cross-subject and cross-session EEG-based emotion
-#' recognition.* arXiv:2404.15615.
+#' Fernando et al. (2013). Unsupervised Visual Domain Adaptation Using Subspace Alignment. \doi{10.1109/ICCV.2013.368}.
 #'
-#' Lan, Z., Sourina, O., Wang, L., Scherer, R., & Müller-Putz, G. R. (2018).
-#' *Domain adaptation techniques for EEG-based emotion recognition: a comparative
-#' study on two public datasets.* IEEE Transactions on Cognitive and Developmental
-#' Systems, 11(1), 85–94.
+#' Sun, Feng and Saenko (2017). Correlation Alignment for Unsupervised Domain Adaptation. \doi{10.1007/978-3-319-58347-1_8}.
 #'
-#' Sun, B., & Saenko, K. (2016). *Correlation Alignment for Unsupervised Domain
-#' Adaptation.* In *Domain Adaptation in Computer Vision Applications* (pp. 153–171).
+#' Gong et al. (2012). Geodesic Flow Kernel for Unsupervised Domain Adaptation. \doi{10.1109/CVPR.2012.6247911}.
 #'
-#' Gong, B., Shi, Y., Sha, F., & Grauman, K. (2012). *Geodesic Flow Kernel for
-#' Unsupervised Domain Adaptation.* In *CVPR* (pp. 2066–2073). IEEE.
-#'
-#' Farahani, A., Voghoei, S., Rasheed, K., & Arabnia, H. R. (2021).
-#' *A brief review of domain adaptation.* In *Advances in Data Science and
-#' Information Engineering* (pp. 877–894).
-#'
-#' Zanini, P., Congedo, M., Jutten, C., Said, S., & Berthoumieu, Y. (2017)
-#' *Transfer learning: A Riemannian geometry framework with applications to brain–computer interfaces.*
-#' IEEE Transactions on Biomedical Engineering, 65(5), 1107-1116.
-#'
+#' See the individual method pages for the remaining references.
 #'
 #' @seealso \code{\link{domain_adaptation_tca}}, \code{\link{domain_adaptation_sa}},
 #'   \code{\link{domain_adaptation_mida}}, \code{\link{domain_adaptation_riemannian}},

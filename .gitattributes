@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Keep third-party recordings out of source archives. A Git clone retains them.
+/data/MNE-eegbci-data export-ignore

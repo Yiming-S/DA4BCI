@@ -27,10 +27,9 @@ the angles. If both centered matrices have full column rank, choose
 \code{d} smaller than the feature count to compare proper subspaces.
 }
 \examples{
-\dontrun{
+set.seed(42)
 X <- matrix(rnorm(300), 60, 5); Y <- matrix(rnorm(300, .5), 60, 5)
 compute_geodesic(X, Y); compute_geodesic(X, Y, d = 3)
-}
 }
 \seealso{
 Other spd-geometry: 

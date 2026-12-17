@@ -11,3 +11,5 @@
 ^data/MNE-eegbci-data$
 ^tests/pic$
 ^examples$
+^cran-comments\.md$
+^DATA\.md$

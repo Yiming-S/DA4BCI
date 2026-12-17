@@ -32,7 +32,7 @@ Rscript --vanilla -e 'install.packages("edfReader", repos="https://cloud.r-proje
 Rscript --vanilla examples/eeg/tutorial.R --edf-dir data/MNE-eegbci-data/files/eegmmidb/1.0.0 --output eeg-from-edf
 ```
 
-The directory must contain `S001/S001R04.edf`, `S001/S001R08.edf` and `S002/S002R04.edf`. The script reads local files only.
+For a source archive, see the [download links and SHA-256 checksums](../../DATA.md). The directory must contain `S001/S001R04.edf`, `S001/S001R08.edf` and `S002/S002R04.edf`. The script reads local files only.
 
 1. Take the first three seconds (480 samples at 160 Hz) of every T1 or T2 interval. Use FC3, FC4, C3, Cz, C4, CP3 and CP4 in that order.
 2. Convert to microvolts, remove each channel's trial mean and apply a symmetric Hann window.

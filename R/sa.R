@@ -41,8 +41,10 @@
 #'     the source principal components with the target's.}
 #' }
 #'
+#' @references
+#' Fernando et al. (2013). Unsupervised Visual Domain Adaptation Using Subspace Alignment. \doi{10.1109/ICCV.2013.368}.
+#'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 #' tgt <- matrix(rnorm(100, mean = 2), nrow = 20, ncol = 5)
@@ -54,7 +56,6 @@
 #'
 #' dim(aligned_source)  # 20 x 3
 #' dim(aligned_target)  # 20 x 3
-#' }
 #'
 #' @export
 #####################################

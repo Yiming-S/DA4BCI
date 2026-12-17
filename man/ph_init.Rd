@@ -21,9 +21,7 @@ List state to be passed to \code{\link{ph_update}}.
 detection test with exponential moving average.
 }
 \examples{
-\dontrun{
 s <- ph_init()
-}
 }
 \seealso{
 Other viz-monitoring: 

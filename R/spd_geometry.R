@@ -23,10 +23,9 @@
 #' @return Numeric matrix (d × (d - r)) with orthonormal columns.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' U <- qr.Q(qr(matrix(rnorm(12), 4, 3)))
 #' Uperp <- orthonormal_complement(U); dim(Uperp)
-#' }
 #' @family spd-geometry
 #' @export
 #'
@@ -80,11 +79,6 @@ orthonormal_complement <- function(U, tol = 1e-8) {
 #'
 #' @return Numeric (p × p) covariance matrix.
 #'
-#' @examples
-#' \dontrun{
-#' X <- matrix(rnorm(200), 20, 10)
-#' S <- LW_covariance(X); dim(S)
-#' }
 #' @family spd-geometry
 #'
 LW_covariance <- function(x) {
@@ -133,11 +127,6 @@ LW_covariance <- function(x) {
 #'
 #' @return Numeric (p × p) matrix \eqn{A^{\mathrm{pow}}}.
 #'
-#' @examples
-#' \dontrun{
-#' A <- crossprod(matrix(rnorm(25), 5, 5)) + diag(5)
-#' Ahalf <- matrix_power(A, 0.5)
-#' }
 #' @family spd-geometry
 #'
 
@@ -289,12 +278,6 @@ riemannian_mean <- function(cov_matrices, max_iterations = 500,
 #'
 #' @return Numeric (p × p) symmetric matrix in the tangent space at \code{P_omega}.
 #'
-#' @examples
-#' \dontrun{
-#' A <- crossprod(matrix(rnorm(25),5,5)) + diag(5)
-#' B <- crossprod(matrix(rnorm(25),5,5)) + diag(5)
-#' L <- log_map(A, B)
-#' }
 #' @family spd-geometry
 #'
 log_map <- function(P_omega, P_i) {
@@ -331,12 +314,6 @@ log_map <- function(P_omega, P_i) {
 #'
 #' @return Numeric (p × p) SPD matrix on the manifold.
 #'
-#' @examples
-#' \dontrun{
-#' A <- crossprod(matrix(rnorm(25),5,5)) + diag(5)
-#' L <- diag(5) * 0.1
-#' E <- exp_map(A, L)
-#' }
 #' @family spd-geometry
 #'
 exp_map <- function(P_omega, S_i) {
@@ -376,11 +353,6 @@ exp_map <- function(P_omega, S_i) {
 #'
 #' @return List of aligned source SPD matrices in target geometry.
 #'
-#' @examples
-#' \dontrun{
-#' # cov_S, cov_T as lists of SPD matrices
-#' out <- align_riemannian_transport(cov_S, cov_T)
-#' }
 #' @family spd-geometry
 #'
 align_riemannian_transport <- function(cov_S, cov_T) {
@@ -416,10 +388,9 @@ align_riemannian_transport <- function(cov_S, cov_T) {
 #' @return Nonnegative scalar geodesic distance.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' X <- matrix(rnorm(300), 60, 5); Y <- matrix(rnorm(300, .5), 60, 5)
 #' compute_geodesic(X, Y); compute_geodesic(X, Y, d = 3)
-#' }
 #' @family spd-geometry
 #' @export
 #'

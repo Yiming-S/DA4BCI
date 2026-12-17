@@ -45,12 +45,10 @@
 #' @return Numeric matrix (n_x × n_y) of RBF kernel values.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' x <- matrix(rnorm(20), 5, 4); y <- matrix(rnorm(24), 6, 4)
 #' K <- rbf_kernel(x, y, sigma = 1)
 #' dim(K)
-#' }
 #' @family kernels-metrics
 #' @seealso \code{\link{sigma_med}}, \code{\link{compute_mmd}}
 #' @export
@@ -100,7 +98,6 @@ rbf_kernel <- function(x, y, sigma,
 #' @return Positive scalar median Euclidean distance; \code{NA_real_} if insufficient data.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(42)
 #' X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 #' # Use all rows (N <= m)
@@ -108,7 +105,6 @@ rbf_kernel <- function(x, y, sigma,
 #'
 #' # Subsample at most 15 rows
 #' sigma_sub <- sigma_med(X, Y, m = 15, seed = 1)
-#' }
 #' @family kernels-metrics
 #' @export
 #'
@@ -159,10 +155,9 @@ sigma_med <- function(X, Y, m = 400, seed = 0) {
 #' @return Numeric matrix (n_s × n_t) of Euclidean distances.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' A <- matrix(rnorm(15), 5, 3); B <- matrix(rnorm(12), 4, 3)
 #' D <- compute_distance_matrix(A, B); dim(D)
-#' }
 #' @family kernels-metrics
 #' @export
 #'
@@ -199,9 +194,14 @@ compute_distance_matrix <- function(source, target, eps = 1e-12) {
 
 #' Squared Maximum Mean Discrepancy (MMD^2) with RBF Kernel
 #'
+#' @references
+#' Gretton et al. (2012). A Kernel Two-Sample Test.
+#' \url{https://jmlr.org/papers/v13/gretton12a.html}.
+#'
 #' @description
 #' \code{compute_mmd} estimates \eqn{\mathrm{MMD}^2} between \code{source} and \code{target}
 #' using an RBF kernel with bandwidth \code{sigma}.
+#' This empirical estimate includes the within-sample diagonal terms.
 #'
 #' @param source Numeric matrix (m × p).
 #' @param target Numeric matrix (n × p) with the same number of columns.
@@ -213,10 +213,9 @@ compute_distance_matrix <- function(source, target, eps = 1e-12) {
 #' @return Scalar \eqn{\mathrm{MMD}^2}.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 #' compute_mmd(X, Y, sigma = 1)
-#' }
 #' @family kernels-metrics
 #' @seealso \code{\link{rbf_kernel}}, \code{\link{sigma_med}}
 #' @export
@@ -252,10 +251,9 @@ compute_mmd <- function(source, target, sigma) {
 #' @return Scalar Energy Distance (nonnegative).
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 #' compute_energy(X, Y)
-#' }
 #' @family kernels-metrics
 #' @seealso \code{\link{compute_mmd}}, \code{\link{compute_wasserstein}}
 #' @export
@@ -294,10 +292,9 @@ compute_energy <- function(source, target) {
 #' @return Scalar 1-Wasserstein distance.
 #'
 #' @examples
-#' \dontrun{
+#' set.seed(42)
 #' A <- matrix(rnorm(20), 5, 4); B <- matrix(rnorm(24, 1), 6, 4)
 #' compute_wasserstein(A, B)
-#' }
 #' @family kernels-metrics
 #' @seealso \code{\link{compute_energy}}, \code{\link{compute_mmd}}
 #' @export
@@ -342,14 +339,12 @@ compute_wasserstein <- function(source, target) {
 #' @export
 #'
 #' @examples
-#' \dontrun{
 #'   set.seed(1)
 #'   X <- matrix(rnorm(200), 20, 10)
 #'   Y <- matrix(rnorm(150, 0.5), 15, 10)
 #'   compute_mahalanobis(X, Y)                         # pooled covariance
 #'   compute_mahalanobis(X, Y, covChoice = "source")   # source covariance
 #'   compute_mahalanobis(X, Y, shrinkage_alpha = 0.1)  # mild shrinkage
-#' }
 compute_mahalanobis <- function(source, target,
                                 covChoice = c("pooled","source","target"),
                                 shrinkage_alpha = NULL,

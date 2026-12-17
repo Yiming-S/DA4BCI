@@ -81,5 +81,5 @@ dim(aligned_target)  # 20 x 5
 Cuturi, M. (2013). Sinkhorn Distances: Lightspeed Computation of Optimal Transport.
 Advances in Neural Information Processing Systems, 26.
 Courty, N., Flamary, R., Tuia, D., & Rakotomamonjy, A. (2017).
-Optimal Transport for Domain Adaptation. IEEE TPAMI, 39(9), 1853–1865.
+Optimal Transport for Domain Adaptation. IEEE TPAMI, 39(9), 1853–1865. \doi{10.1109/TPAMI.2016.2615921}.
 }

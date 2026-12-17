@@ -19,10 +19,9 @@ List with \code{state} (updated) and \code{change} (logical flag).
 indicates whether a change is detected.
 }
 \examples{
-\dontrun{
+set.seed(42)
 s <- ph_init()
 for (z in rnorm(100)) { tmp <- ph_update(s, z); s <- tmp$state }
-}
 }
 \seealso{
 Other viz-monitoring: 

@@ -31,11 +31,9 @@ minimize \eqn{\tfrac{1}{2} w^\top K_{ss} w - \kappa^\top w} subject to
 \eqn{\kappa=(n/m)K_{st}\mathbf{1}}. A small ridge is added to ensure PD.
 }
 \examples{
-\dontrun{
 set.seed(1)
 Xs <- matrix(rnorm(200), 20, 10); Xt <- matrix(rnorm(150, 1), 15, 10)
 w <- kmm_weights(Xs, Xt, B = 10); range(w)
-}
 }
 \seealso{
 \code{\link{sigma_med}}, \code{\link{distanceSummary}}

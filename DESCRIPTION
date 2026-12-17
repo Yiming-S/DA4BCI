@@ -1,6 +1,6 @@
 Package: DA4BCI
-Title: A Unified Framework for Domain Adaptation in EEG-based BCI
-Version: 0.1.0
+Title: Domain Adaptation for Electroencephalography in Brain-Computer Interfaces
+Version: 0.2.0
 Authors@R:
     c(
         person("Yiming", "Shen", email = "yiming.shen001@umb.edu", role = c("aut", "cre"),
@@ -9,11 +9,13 @@ Authors@R:
                comment = c(ORCID = "0000-0002-7221-584X"))
     )
 Description:
-    Aligns EEG feature matrices across recording sessions or participants
+    Aligns electroencephalography (EEG) features across sessions or participants
     using ten domain adaptation methods. A shared interface supports
     subspace, kernel, covariance and optimal transport methods. Distribution
     distances and diagnostic plots compare the source and target samples
-    before and after alignment.
+    before and after alignment. Methods include transfer component analysis
+    by Pan et al. (2011) <doi:10.1109/TNN.2010.2091281> and subspace
+    alignment by Fernando et al. (2013) <doi:10.1109/ICCV.2013.368>.
 URL: https://yiming-s.github.io/DA4BCI/, https://github.com/Yiming-S/DA4BCI
 BugReports: https://github.com/Yiming-S/DA4BCI/issues
 Depends:
@@ -26,7 +28,6 @@ Imports:
     Rtsne,
     transport (>= 0.13-1)
 Suggests:
-    gridExtra,
     testthat (>= 3.0.0)
 License: MIT + file LICENSE
 Encoding: UTF-8

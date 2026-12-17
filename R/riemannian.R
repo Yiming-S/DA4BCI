@@ -37,37 +37,16 @@
 #'     those of \code{C_target}.
 #' }
 #'
+#' @references
+#' For background on covariance geometry in brain-computer interfaces, see Zanini et al. (2018). \doi{10.1109/TBME.2017.2742541}.
+#'
 #' @examples
 #' set.seed(123)
-#' # Define parameters for generating source and target data
-#' n_s <- n_t <- 10  # number of samples
-#' fs <- 160         # sampling frequency
-#' t_seconds <- 3    # duration in seconds
-#'
-#' # Calculate adjusted sample sizes (rows of the data matrix)
-#' adj_n_s <- n_s * fs * t_seconds
-#' adj_n_t <- n_t * fs * t_seconds
-#'
-#' # Generate source (src) and target (tgt) data
-#' src <- matrix(rnorm(adj_n_s * 50), adj_n_s, 50)
-#' tgt <- matrix(rnorm(adj_n_t * 50, sd = 3), adj_n_t, 50)
-#'
-#' # Perform domain adaptation
-#' da <- domain_adaptation_riemannian(src, tgt)
-#' Z_s <- da$weighted_source_data  # aligned source data
-#' Z_t <- da$target_data           # original target data
-#'
-#' # Load visualization libraries
-#' library(ggplot2)
-#' library(gridExtra)
-#'
-#' # Compare distributions before and after alignment
-#' plots <- plot_data_comparison(src, tgt, Z_s, Z_t,
-#'                               description = "Normal")
-#' combined_plot <- grid.arrange(plots$p1, plots$p2, ncol = 2,
-#'                               top = paste("Method: riemannian",
-#'                               "Normal Dist (Another Variant)"))
-#' print(combined_plot)
+#' src <- matrix(rnorm(120), 24, 5)
+#' tgt <- matrix(rnorm(90, sd = 2), 18, 5)
+#' fit <- domain_adaptation_riemannian(src, tgt)
+#' fit$riemannian_distance
+#' dim(fit$target_data)
 #'
 #' @export
 domain_adaptation_riemannian <- function(source_data,

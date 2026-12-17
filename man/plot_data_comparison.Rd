@@ -38,10 +38,9 @@ Concatenates domains, applies \code{\link[stats]{prcomp}} or \code{Rtsne::Rtsne}
 and returns \code{ggplot2} scatter plots.
 }
 \examples{
-\dontrun{
+set.seed(42)
 X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 2), 20, 5)
 out <- plot_data_comparison(X, Y, method = "pca"); print(out$p1)
-}
 }
 \seealso{
 Other viz-monitoring: 

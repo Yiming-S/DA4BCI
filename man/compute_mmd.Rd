@@ -19,15 +19,19 @@ Scalar \eqn{\mathrm{MMD}^2}.
 \description{
 \code{compute_mmd} estimates \eqn{\mathrm{MMD}^2} between \code{source} and \code{target}
 using an RBF kernel with bandwidth \code{sigma}.
+This empirical estimate includes the within-sample diagonal terms.
 }
 \details{
 \eqn{\mathrm{MMD}^2 = m^{-2}\!\sum K_{ss} + n^{-2}\!\sum K_{tt} - 2(mn)^{-1}\!\sum K_{st}}.
 }
 \examples{
-\dontrun{
+set.seed(42)
 X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 compute_mmd(X, Y, sigma = 1)
 }
+\references{
+Gretton et al. (2012). A Kernel Two-Sample Test.
+\url{https://jmlr.org/papers/v13/gretton12a.html}.
 }
 \seealso{
 \code{\link{rbf_kernel}}, \code{\link{sigma_med}}

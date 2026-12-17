@@ -24,10 +24,9 @@ replacing expectations by sample averages; negative under-root values due to
 numerical error are clamped to zero.
 }
 \examples{
-\dontrun{
+set.seed(42)
 X <- matrix(rnorm(100), 20, 5); Y <- matrix(rnorm(100, 1), 20, 5)
 compute_energy(X, Y)
-}
 }
 \seealso{
 \code{\link{compute_mmd}}, \code{\link{compute_wasserstein}}

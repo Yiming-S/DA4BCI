@@ -24,11 +24,10 @@ and \code{iter} (iterations used).
 given source-trained posteriors on target data.
 }
 \examples{
-\dontrun{
+set.seed(42)
 P <- matrix(runif(50), 10, 5); P <- P/rowSums(P)
 out <- label_shift_em(P, rep(1/5, 5))
 str(out)
-}
 }
 \seealso{
 Other domain-adaptation: 

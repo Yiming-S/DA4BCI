@@ -18,13 +18,6 @@ Numeric (p × p) SPD matrix on the manifold.
 \code{exp_map} maps a tangent vector \code{S_i} at \code{P_omega} back to the
 SPD manifold under the affine-invariant metric.
 }
-\examples{
-\dontrun{
-A <- crossprod(matrix(rnorm(25),5,5)) + diag(5)
-L <- diag(5) * 0.1
-E <- exp_map(A, L)
-}
-}
 \seealso{
 Other spd-geometry: 
 \code{\link{LW_covariance}()},

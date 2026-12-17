@@ -29,12 +29,10 @@ Distances are computed via the identity \eqn{\|x-y\|^2 = \|x\|^2+\|y\|^2-2x^\top
 for numerical stability; tiny negative values are clamped to zero.
 }
 \examples{
-\dontrun{
 set.seed(123)
 x <- matrix(rnorm(20), 5, 4); y <- matrix(rnorm(24), 6, 4)
 K <- rbf_kernel(x, y, sigma = 1)
 dim(K)
-}
 }
 \seealso{
 \code{\link{sigma_med}}, \code{\link{compute_mmd}}

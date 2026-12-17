@@ -39,15 +39,13 @@
 #' @references
 #' Yair, O., Ben-Chen, M., & Talmon, R. (2019).
 #' *Parallel transport on the cone manifold of SPD matrices for domain
-#' adaptation*. \emph{IEEE Transactions on Signal Processing, 67}(7), 1797–1811.
+#' adaptation*. \emph{IEEE Transactions on Signal Processing, 67}(7), 1797–1811. \doi{10.1109/TSP.2019.2894801}.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(42)
 #' src <- matrix(rnorm(200), nrow = 20)          # 20 × 10
 #' tgt <- matrix(rnorm(200) + 1, nrow = 20)      # mean-shifted target
 #' pt <- domain_adaptation_pt(src, tgt)
-#' }
 #'
 #' @export
 #'

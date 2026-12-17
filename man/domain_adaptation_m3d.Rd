@@ -79,7 +79,6 @@ non-deep transfer learning in cross-subject and cross-session EEG-based emotion 
 \emph{arXiv preprint arXiv:2404.15615}.
 }
 \examples{
-\dontrun{
 set.seed(1)
 src <- matrix(rnorm(100 * 20), nrow = 100)
 tgt <- matrix(rnorm(100 * 20, mean = 1), nrow = 100)
@@ -87,7 +86,6 @@ labels <- sample(1:3, 100, replace = TRUE)
 out <- domain_adaptation_m3d(src, labels, tgt)
 str(out$weighted_source_data)
 str(out$target_data)
-}
 
 }
 \references{

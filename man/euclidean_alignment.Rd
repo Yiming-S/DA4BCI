@@ -23,10 +23,9 @@ Each trial \eqn{X} is mapped by \eqn{X' = R_{\mathrm{target}}^{1/2} R_{\mathrm{d
 where \eqn{R_{\mathrm{domain}}} is the mean covariance over trials.
 }
 \examples{
-\dontrun{
+set.seed(42)
 tr <- replicate(5, matrix(rnorm(32*100), 32, 100), simplify = FALSE)
 out <- euclidean_alignment(tr)
-}
 }
 \seealso{
 Other domain-adaptation: 

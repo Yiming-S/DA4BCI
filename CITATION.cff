@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it using the metadata below."
+message: "Cite the R implementation and record the version used in your analysis."
 type: software
 title: "DA4BCI"
 abstract: "A unified R toolkit of ten domain-adaptation methods and distribution-shift metrics for aligning EEG feature distributions across BCI sessions and subjects."
@@ -12,7 +12,7 @@ authors:
     given-names: "David"
     email: "david.degras@umb.edu"
     orcid: "https://orcid.org/0000-0002-7221-584X"
-version: "0.1.0"
+version: "0.2.0"
 repository-code: "https://github.com/Yiming-S/DA4BCI"
 url: "https://github.com/Yiming-S/DA4BCI"
 license: MIT

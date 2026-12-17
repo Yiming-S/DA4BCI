@@ -50,7 +50,6 @@
 #' }
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(1)
 #' src <- matrix(rnorm(100 * 20), nrow = 100)
 #' tgt <- matrix(rnorm(100 * 20, mean = 1), nrow = 100)
@@ -58,7 +57,6 @@
 #' out <- domain_adaptation_m3d(src, labels, tgt)
 #' str(out$weighted_source_data)
 #' str(out$target_data)
-#' }
 #'
 #' @references
 #' Luo, T., Zhang, J., Qiu, Y., Zhang, L., Hu, Y., Yu, Z., & Liang, Z. (2024).

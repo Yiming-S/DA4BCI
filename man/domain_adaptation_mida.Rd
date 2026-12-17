@@ -55,7 +55,6 @@ The default \code{max = TRUE} retains the package's dependence-seeking
 mode and uses the opposite sign for the domain term.
 }
 \examples{
-\dontrun{
 set.seed(123)
 src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 tgt <- matrix(rnorm(100, mean = 3), nrow = 20, ncol = 5)
@@ -67,7 +66,6 @@ aligned_src_max <- res_mida_max$weighted_source_data
 # Minimize domain dependence
 res_mida_min <- domain_adaptation_mida(src, tgt, k = 3, sigma = 1, mu = 0.1, max = FALSE)
 aligned_src_min <- res_mida_min$weighted_source_data
-}
 
 }
 \references{

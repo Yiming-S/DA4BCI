@@ -24,10 +24,9 @@ columns of the complete Q form the complement. If \eqn{r \ge d}, returns a
 \eqn{d \times 0} matrix.
 }
 \examples{
-\dontrun{
+set.seed(42)
 U <- qr.Q(qr(matrix(rnorm(12), 4, 3)))
 Uperp <- orthonormal_complement(U); dim(Uperp)
-}
 }
 \seealso{
 Other spd-geometry: 

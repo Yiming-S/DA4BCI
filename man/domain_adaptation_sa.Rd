@@ -50,7 +50,6 @@ for consistent comparison.
 }
 }
 \examples{
-\dontrun{
 set.seed(123)
 src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 tgt <- matrix(rnorm(100, mean = 2), nrow = 20, ncol = 5)
@@ -62,6 +61,8 @@ aligned_target <- sa_result$target_data
 
 dim(aligned_source)  # 20 x 3
 dim(aligned_target)  # 20 x 3
-}
 
+}
+\references{
+Fernando et al. (2013). Unsupervised Visual Domain Adaptation Using Subspace Alignment. \doi{10.1109/ICCV.2013.368}.
 }

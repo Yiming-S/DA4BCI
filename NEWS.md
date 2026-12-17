@@ -1,4 +1,4 @@
-# DA4BCI (development version)
+# DA4BCI 0.2.0
 
 * The supported R version now starts at 4.4.0 to match current MASS builds.
 * Pairwise distances recompute nearly coincident rows from coordinate differences.

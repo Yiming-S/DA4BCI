@@ -37,12 +37,6 @@ symmetric eigendecomposition.
 The spectral calculation floors eigenvalues at \code{eig_eps}.
 Powers 1, 0 and -1 use shortcuts when available.
 }
-\examples{
-\dontrun{
-A <- crossprod(matrix(rnorm(25), 5, 5)) + diag(5)
-Ahalf <- matrix_power(A, 0.5)
-}
-}
 \seealso{
 Other spd-geometry: 
 \code{\link{LW_covariance}()},

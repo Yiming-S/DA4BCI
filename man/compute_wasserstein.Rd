@@ -24,10 +24,9 @@ The cost matrix is \code{\link{compute_distance_matrix}(source, target)}; the op
 plan is solved with method \code{"revsimplex"} in \pkg{transport}.
 }
 \examples{
-\dontrun{
+set.seed(42)
 A <- matrix(rnorm(20), 5, 4); B <- matrix(rnorm(24, 1), 6, 4)
 compute_wasserstein(A, B)
-}
 }
 \seealso{
 \code{\link{compute_energy}}, \code{\link{compute_mmd}}
