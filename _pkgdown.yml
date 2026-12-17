@@ -1,0 +1,50 @@
+url: https://yiming-s.github.io/DA4BCI/
+template:
+  bootstrap: 5
+navbar:
+  structure:
+    left: [guide, reference, news]
+    right: [search, github]
+  components:
+    guide:
+      text: Method selection
+      href: ALGORITHM_SELECTION_GUIDE.html
+reference:
+  - title: Align two domains
+    contents:
+      - domain_adaptation
+      - starts_with("domain_adaptation_")
+  - title: Compare distributions
+    contents:
+      - evaluate_shift
+      - distanceSummary
+      - plot_data_comparison
+      - compute_mmd
+      - compute_wasserstein
+      - compute_energy
+      - compute_mahalanobis
+      - compute_geodesic
+      - proxy_a_distance
+  - title: Kernels and distances
+    contents:
+      - sigma_med
+      - rbf_kernel
+      - compute_distance_matrix
+  - title: Weighting and shift detection
+    contents:
+      - kmm_weights
+      - label_shift_em
+      - ph_init
+      - ph_update
+  - title: Matrix operations
+    contents:
+      - euclidean_alignment
+      - orthonormal_complement
+  - title: Internal covariance and geometry helpers
+    contents:
+      - LW_covariance
+      - align_riemannian_transport
+      - exp_map
+      - log_map
+      - matrix_power
+      - riemannian_mean

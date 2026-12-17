@@ -83,3 +83,18 @@ test_that("M3D reference values for cross-language validation", {
   expect_equal(nrow(res$weighted_source_data), 50)
   expect_equal(nrow(res$target_data), 50)
 })
+
+test_that("M3D uses its default stages when either stage is explicitly NULL", {
+  set.seed(101)
+  src <- matrix(rnorm(60), 15, 4)
+  tgt <- matrix(rnorm(44, mean = 0.3), 11, 4)
+  labels <- rep(1:3, 5)
+  default <- domain_adaptation_m3d(src, labels, tgt)
+  expect_equal(domain_adaptation_m3d(src, labels, tgt, stage1 = NULL), default)
+  expect_equal(domain_adaptation_m3d(src, labels, tgt, stage2 = NULL), default)
+  expect_equal(domain_adaptation_m3d(src, labels, tgt, stage1 = NULL, stage2 = NULL),
+               default)
+  expect_equal(domain_adaptation(src, tgt, method = "m3d",
+                                 control = list(source_labels = labels)),
+               default)
+})

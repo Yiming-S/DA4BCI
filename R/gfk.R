@@ -8,7 +8,7 @@
 #' on the Grassmann manifold. It first extracts principal subspaces for both
 #' domains via PCA, then integrates along the path between these two subspaces
 #' to construct a kernel matrix \code{G}. Both source and target data are
-#' subsequently projected by \code{G}, reducing domain discrepancies.
+#' subsequently projected by \eqn{G^{1/2}}.
 #'
 #' @param source_data A numeric matrix representing the source domain,
 #'   with rows as observations and columns as features.
@@ -17,7 +17,8 @@
 #'   of columns as \code{source_data}.
 #' @param dim_subspace An integer specifying the dimensionality of the principal
 #'   subspace retained for both source and target. Defaults to 10, but is capped
-#'   by \code{min(ncol(source_data), ncol(target_data))}.
+#'   by the number of features and the smaller sample count. Choose a
+#'   subspace dimension below the feature count.
 #'
 #' @return A list containing:
 #' \describe{
@@ -122,7 +123,9 @@ domain_adaptation_gfk <- function(source_data, target_data, dim_subspace = 10) {
   # Euclidean inner products in the transformed space equal the GFK kernel.
   G      <- 0.5 * (G + t(G))
   eig    <- eigen(G, symmetric = TRUE)
-  G_half <- eig$vectors %*% diag(sqrt(pmax(eig$values, 0)), p, p) %*% t(eig$vectors)
+  # Suppress roundoff in the null space before taking square roots.
+  eig$values[eig$values <= p * .Machine$double.eps * eig$values[1]] <- 0
+  G_half <- eig$vectors %*% diag(sqrt(eig$values), p, p) %*% t(eig$vectors)
 
   return(list(
     weighted_source_data = source_data %*% G_half,

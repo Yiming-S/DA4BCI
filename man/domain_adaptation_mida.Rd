@@ -26,8 +26,7 @@ to retain in the final subspace. Default is 10.}
 \item{sigma}{A numeric bandwidth parameter for the RBF kernel used
 in the domain-adaptation procedure. Default is 1.}
 
-\item{mu}{A numeric regularization term (default = 0.1) that balances
-the independence objective against potential overfitting.}
+\item{mu}{Positive weight on projected variance (default = 0.1).}
 
 \item{max}{A logical indicating whether to maximize (\code{TRUE}) or minimize
 (\code{FALSE}) the domain dependence. Default is \code{TRUE}.}
@@ -45,18 +44,15 @@ The \code{domain_adaptation_mida} function augments source and target data with
 domain labels (0 for source, 1 for target) and applies a kernel-based approach
 (via HSIC) to either \emph{maximize} or \emph{minimize} the dependence between
 the feature space and these domain labels. By setting \code{max = TRUE} or
-\code{max = FALSE}, one can highlight or suppress domain-specific differences,
-helping to better align source and target distributions for improved transfer.
+\code{max = FALSE}, one can highlight or suppress domain-specific differences.
 }
 \details{
-\strong{MIDA (Maximum/Minimum Independence Domain Adaptation)} constructs
-an RBF kernel for both feature data and domain labels, then formulates a
-generalized eigenvalue problem under the HSIC framework. When \code{max = TRUE},
-it seeks to maximize the association between features and the domain label,
-potentially accentuating domain-specific structures. When \code{max = FALSE},
-it aims to \emph{minimize} this association to reduce cross-domain discrepancy.
-The parameter \code{mu} adds a regularization term that prevents overfitting
-and stabilizes the solution in high-dimensional settings.
+The augmented features use an RBF kernel K. The domain kernel D is 1 for
+observations from the same domain and 0 otherwise. With centering matrix H,
+\code{max = FALSE} uses the leading eigenvectors of
+\eqn{K(\mu H - HDH)K}, the independence objective in Eq. (7) of Yan et al.
+The default \code{max = TRUE} retains the package's dependence-seeking
+mode and uses the opposite sign for the domain term.
 }
 \examples{
 \dontrun{
@@ -73,4 +69,8 @@ res_mida_min <- domain_adaptation_mida(src, tgt, k = 3, sigma = 1, mu = 0.1, max
 aligned_src_min <- res_mida_min$weighted_source_data
 }
 
+}
+\references{
+Yan et al. Learning Domain-Invariant Subspace Using Domain Features and
+Independence Maximization. \doi{10.1109/TCYB.2016.2633306}.
 }

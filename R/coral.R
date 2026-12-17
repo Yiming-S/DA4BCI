@@ -17,16 +17,13 @@
 #'
 #' @return A list containing:
 #' \describe{
-#'   \item{\code{weighted_source_data}}{The transformed (whitened + recolored) source data
-#'   so that its covariance now matches that of the target domain.}
+#'   \item{\code{weighted_source_data}}{Source features whitened and recolored
+#'   using the regularized covariances. With positive \code{lambda}, the
+#'   sample covariance can differ from the target sample covariance.}
 #'   \item{\code{target_data}}{The original target data, returned for convenience.}
 #' }
 #'
 #' @examples
-#' # Make sure the `domain_adaptation_coral` function is available,
-#' # e.g., library(DA4BCI) if it's in your DA4BCI package.
-#'
-#' # Set random seed
 #' set.seed(123)
 #' # Define parameters for generating source and target data
 #' n_s <- n_t <- 10  # number of samples (in some abstract sense)

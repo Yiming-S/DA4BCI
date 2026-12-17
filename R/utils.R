@@ -185,7 +185,8 @@ euclidean_alignment <- function(trials, target_R = NULL) {
 #' @param Xt Numeric matrix (n_t × p): target (same number of columns).
 #' @param folds Integer K for stratified CV. Default \code{5}.
 #' @param ridge Ridge added to pooled covariance. Default \code{1e-3}.
-#' @param seed Optional integer seed.
+#' @param seed Integer seed for the cross-validation splits. The default
+#'   is \code{0}. Use \code{NULL} for random splits.
 #'
 #' @return List with \code{pad} and \code{err} (symmetrized error).
 #'
@@ -197,23 +198,22 @@ euclidean_alignment <- function(trials, target_R = NULL) {
 #' @family domain-adaptation
 #' @export
 #'
-proxy_a_distance <- function(Xs, Xt, folds = 5, ridge = 1e-3, seed = NULL) {
+proxy_a_distance <- function(Xs, Xt, folds = 5, ridge = 1e-3, seed = 0) {
   Xs <- as.matrix(Xs); Xt <- as.matrix(Xt)
   if (ncol(Xs) != ncol(Xt)) stop("Xs and Xt must have the same number of columns.")
   X <- rbind(Xs, Xt)
   y <- c(rep(0L, nrow(Xs)), rep(1L, nrow(Xt)))  # 0:source, 1:target
 
   n <- nrow(X)
-  if (!is.null(seed)) set.seed(seed)
-  idx <- sample.int(n)
-  X <- X[idx, , drop = FALSE]; y <- y[idx]
-
-  # --- stratified folds (ensure at least 1 sample per class per fold) ---
-  idx0 <- which(y == 0L); idx1 <- which(y == 1L)
-  K <- max(2, min(folds, length(idx0), length(idx1)))
-  f0 <- split(sample(idx0), rep(1:K, length.out = length(idx0)))
-  f1 <- split(sample(idx1), rep(1:K, length.out = length(idx1)))
-  folds_idx <- lapply(seq_len(K), function(k) sort(c(f0[[k]], f1[[k]])))
+  # Split a shared permutation by domain, then deal each stratum cyclically.
+  idx <- .sample_rows(n, n, seed)
+  idx0 <- idx[y[idx] == 0L]
+  idx1 <- idx[y[idx] == 1L]
+  K <- min(folds, length(idx0), length(idx1))
+  if (K < 2 || K != trunc(K)) stop("PAD needs two folds and two rows per domain.")
+  folds_idx <- lapply(seq_len(K), function(k) {
+    sort(c(idx0[seq(k, length(idx0), by = K)], idx1[seq(k, length(idx1), by = K)]))
+  })
 
   # --- helpers: standardize & ridge-LDA ---
   std_fit   <- function(A) list(mu = colMeans(A), sd = pmax(apply(A, 2, sd), 1e-8))
@@ -265,9 +265,12 @@ proxy_a_distance <- function(Xs, Xt, folds = 5, ridge = 1e-3, seed = NULL) {
 #' @param source Numeric matrix (n_s × p).
 #' @param target Numeric matrix (n_t × p).
 #' @param sigma Optional bandwidth for MMD; default \code{sigma_med(source, target)}.
-#' @param include Character vector of metrics to include.
+#' @param include Metric names to return. \code{"MMD2"} reports the squared
+#'   discrepancy and \code{"MMD"} its square root. Use
+#'   \code{\link{compute_distance_matrix}} for pairwise Euclidean distances.
 #' @param format \code{"list"} or \code{"table"}.
 #' @param pad_folds,pad_ridge,pad_seed Controls for \code{\link{proxy_a_distance}}.
+#'   The default seed fixes the splits. Set \code{pad_seed = NULL} to randomize.
 #'
 #' @return Named list or data frame with metric values; when \code{format="table"},
 #'   an attribute \code{sigma_used} is attached.
@@ -287,7 +290,7 @@ distanceSummary <- function(source, target, sigma = NULL,
                             include = c("PAD","MMD2","Energy","MMD",
                                         "Wasserstein","Geodesic","Mahalanobis"),
                             format = c("list","table"),
-                            pad_folds = 5, pad_ridge = 1e-3, pad_seed = NULL) {
+                            pad_folds = 5, pad_ridge = 1e-3, pad_seed = 0) {
 
   format <- match.arg(format)
 
@@ -310,75 +313,20 @@ distanceSummary <- function(source, target, sigma = NULL,
   # Kernel bandwidth for MMD
   if (is.null(sigma)) sigma <- DA4BCI::sigma_med(source, target)
 
-  # Proxy A-distance (PAD)
-  pad  <- proxy_a_distance(source, target, folds = pad_folds,
-                           ridge = pad_ridge, seed = pad_seed)$pad
-
-  # MMD^2 and MMD (RBF)
-  mmd2 <- DA4BCI::compute_mmd(source, target, sigma)
-  mmd  <- sqrt(max(mmd2, 0))
-
-  # Energy distance (prefer existing implementation)
-  energy <- if (exists("compute_energy", mode = "function")) {
-    get("compute_energy")(source, target)
-  } else {
-    # Minimal fallback using Euclidean pairwise distances
-    pairwise_euclid <- function(A, B) {
-      aa <- rowSums(A^2)
-      bb <- rowSums(B^2)
-      D2 <- outer(aa, bb, "+") - 2 * (A %*% t(B)); D2[D2 < 0] <- 0; sqrt(D2)
-    }
-    mean_offdiag <- function(D) {
-      n <- nrow(D); if (n <= 1) return(0)
-      sum(D[row(D) != col(D)]) / (n * (n - 1))
-    }
-    Dxy <- pairwise_euclid(source, target)
-    Dxx <- pairwise_euclid(source, source)
-    Dyy <- pairwise_euclid(target, target)
-    2 * mean(Dxy) - mean_offdiag(Dxx) - mean_offdiag(Dyy)
+  # Evaluate only requested metrics. Exact transport can be expensive.
+  all_vals <- numeric()
+  if ("PAD" %in% include)
+    all_vals["PAD"] <- proxy_a_distance(source, target, folds = pad_folds,
+                                         ridge = pad_ridge, seed = pad_seed)$pad
+  if (any(c("MMD", "MMD2") %in% include)) {
+    mmd2 <- compute_mmd(source, target, sigma)
+    all_vals["MMD2"] <- mmd2
+    all_vals["MMD"] <- sqrt(max(mmd2, 0))
   }
-
-  # Wasserstein-1
-  wfun <- if (exists("compute_wasserstein", mode = "function")) get("compute_wasserstein") else NULL
-  wass <- if (!is.null(wfun)) wfun(source, target) else NA_real_
-
-  # Geodesic subspace distance
-  gfun <- if (exists("compute_geodesic", mode = "function")) get("compute_geodesic") else NULL
-  geod <- if (!is.null(gfun)) gfun(source, target) else NA_real_
-
-  # Mahalanobis mean-distance
-  mlfun <- if (exists("compute_mahalanobis", mode = "function")) get("compute_mahalanobis") else NULL
-  maha  <- if (!is.null(mlfun)) {
-    # Defaults: pooled covariance, no shrinkage, non-squared distance
-    mlfun(source, target)
-  } else {
-    # Robust fallback without external dependency
-    .mahal_fallback <- function(X, Y, ridge = 1e-6) {
-      mux <- colMeans(X); muy <- colMeans(Y)
-      Sx  <- stats::cov(X);  Sy  <- stats::cov(Y)
-      nx  <- nrow(X); ny <- nrow(Y); p <- ncol(X)
-      S <- if (nx + ny - 2 > 0) ((nx - 1) * Sx + (ny - 1) * Sy) / (nx + ny - 2) else Sx
-      S <- 0.5 * (S + t(S))
-      trp <- sum(diag(S)) / p
-      S <- S + ridge * trp * diag(p)
-      eig <- eigen(S, symmetric = TRUE)
-      eps <- .Machine$double.eps^0.5
-      eig$values[eig$values < eps] <- eps
-      SInv <- eig$vectors %*% (diag(1 / eig$values)) %*% t(eig$vectors)
-      d <- mux - muy
-      sqrt(as.numeric(t(d) %*% SInv %*% d))
-    }
-    .mahal_fallback(source, target)
-  }
-
-  # Collect and filter
-  all_vals <- c(PAD = pad,
-                MMD2 = mmd2,
-                Energy = energy,
-                MMD = mmd,
-                Wasserstein = wass,
-                Geodesic = geod,
-                Mahalanobis = maha)
+  if ("Energy" %in% include) all_vals["Energy"] <- compute_energy(source, target)
+  if ("Wasserstein" %in% include) all_vals["Wasserstein"] <- compute_wasserstein(source, target)
+  if ("Geodesic" %in% include) all_vals["Geodesic"] <- compute_geodesic(source, target)
+  if ("Mahalanobis" %in% include) all_vals["Mahalanobis"] <- compute_mahalanobis(source, target)
 
   # Keep only requested metrics, preserving order in `include`
   keep <- intersect(include, names(all_vals))
@@ -398,32 +346,33 @@ distanceSummary <- function(source, target, sigma = NULL,
 #' Evaluate Distribution Shift Before/After Adaptation
 #'
 #' @description
-#' \code{evaluate_shift} reports MMD and Wasserstein distances for original data
-#' and adapted data.
+#' Compare MMD and Wasserstein distance before and after adaptation. Both MMD
+#' estimates use an RBF kernel with bandwidth 1. The reported MMD is the
+#' square root of the nonnegative squared discrepancy returned by
+#' \code{\link{compute_mmd}}. Use \code{\link{distanceSummary}} to set another
+#' bandwidth or request squared MMD.
 #'
-#' @param source_data Numeric matrix (n_s × p) before adaptation.
-#' @param target_data Numeric matrix (n_t × p) before adaptation.
+#' @param source Numeric matrix (n_s × p) before adaptation.
+#' @param target Numeric matrix (n_t × p) before adaptation.
 #' @param adapted_source Numeric matrix: adapted source.
 #' @param adapted_target Numeric matrix: adapted target.
 #'
 #' @return Data frame with columns \code{Metric}, \code{Before}, and \code{After}.
 #'
 #' @examples
-#' \dontrun{
-#' A <- matrix(rnorm(200), nrow = 20, ncol = 10)
-#' B <- matrix(rnorm(200, mean = 2), nrow = 20, ncol = 10)
-#' As <- matrix(rnorm(200), nrow = 20, ncol = 10)
-#' Bs <- matrix(rnorm(200, mean = 1.5), nrow = 20, ncol = 10)
-#' evaluate_shift(A, B, As, Bs)
-#' }
+#' set.seed(42)
+#' A <- matrix(rnorm(60), nrow = 20)
+#' B <- matrix(rnorm(60, sd = 2), nrow = 20)
+#' fit <- domain_adaptation(A, B, method = "coral")
+#' evaluate_shift(A, B, fit$weighted_source_data, fit$target_data)
 #' @family domain-adaptation
 #' @seealso \code{\link{compute_mmd}}, \code{\link{compute_wasserstein}}
 #' @export
 #'
 evaluate_shift <- function(source, target,
                            adapted_source, adapted_target) {
-  mmd_before <- compute_mmd(source, target, sigma = 1)
-  mmd_after <- compute_mmd(adapted_source, adapted_target, sigma = 1)
+  mmd_before <- sqrt(max(0, compute_mmd(source, target, sigma = 1)))
+  mmd_after <- sqrt(max(0, compute_mmd(adapted_source, adapted_target, sigma = 1)))
 
   wasserstein_before <- compute_wasserstein(source, target)
   wasserstein_after <- compute_wasserstein(adapted_source, adapted_target)

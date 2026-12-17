@@ -9,13 +9,15 @@
 #'
 #' @param source_data A numeric matrix representing the source domain (rows = samples,
 #'   columns = features).
-#' @param source_labels A factor or vector of class labels for the source domain.
+#' @param source_labels A factor or vector with one nonmissing label per source row.
 #' @param target_data A numeric matrix representing the target domain with the same
 #'   number of columns as \code{source_data}.
 #' @param stage1 A list specifying the method and control parameters for the first
-#'   alignment stage (e.g., TCA, PCA). Default: \code{list(method = "tca", control = list(k = NULL, sigma = 1))}.
+#'   alignment stage. Passing \code{NULL} uses the default TCA configuration
+#'   with automatic dimension selection and \code{sigma = 1}.
 #' @param stage2 A list specifying the method and control parameters for the second
-#'   alignment stage (e.g., SA). Default: \code{list(method = "sa", control = list(k = 10))}.
+#'   alignment stage. Passing \code{NULL} uses the default SA configuration
+#'   with \code{k = 10}.
 #' @param l_iter Number of iterations for label refinement and class-wise alignment. Default: 10.
 #' @param lambda_ridge Regularization strength for the ridge regression step. Default: 1e-2.
 #' @param eta_kernel Weight for class-aware kernel alignment term. Default: 0.1.
@@ -27,7 +29,7 @@
 #' \strong{Multi-step Manifold Alignment with Dynamic Distribution (M3D)} proceeds as:
 #' \enumerate{
 #'   \item Use stage-1 transformation (e.g., TCA) to reduce marginal domain shift.
-#'   \item Apply optional stage-2 transformation (e.g., SA) to further align subspaces.
+#'   \item Apply a stage-2 transformation (e.g., SA) to further align subspaces.
 #'   \item Construct a kernel matrix over aligned features and apply a class-aware MMD
 #'         penalty using pseudo-labels for the target domain.
 #'   \item Iteratively update pseudo-labels via ridge regression and recompute
@@ -74,8 +76,11 @@ domain_adaptation_m3d <- function(
     expl_var = 0.90, max_dim = 30)
 {
 
+  if (length(source_labels) != nrow(source_data) || anyNA(source_labels)) {
+    stop("source_labels must have one nonmissing label per source row")
+  }
   to_onehot <- function(y) {
-    y <- factor(y); Y <- model.matrix(~ y - 1)
+    y <- factor(y); Y <- outer(as.integer(y), seq_along(levels(y)), "==") * 1
     colnames(Y) <- levels(y); list(Y = Y, levels = levels(y))
   }
   center_kernel <- function(K) {
@@ -88,6 +93,10 @@ domain_adaptation_m3d <- function(
     pmin(which(cum_var >= keep)[1], cap, na.rm = TRUE)
   }
 
+  # Explicit NULL selects the same configurations as omitted arguments.
+  stage1 <- stage1 %||% list(method = "tca", control = list(k = NULL, sigma = 1))
+  stage2 <- stage2 %||% list(method = "sa", control = list(k = 10))
+
   # Auto-dimensioning
   if (is.null(stage1$control$k))
     stage1$control$k <- auto_dim(rbind(source_data, target_data))
@@ -95,25 +104,20 @@ domain_adaptation_m3d <- function(
     stage2$control$dim_subspace <- min(stage1$control$k, max_dim)
 
   # Stage-1 / Stage-2: Initial Transformation
-  # Assumes an external `domain_adaptation` function is available
   da1 <- domain_adaptation(source_data, target_data,
                            method = stage1$method, control = stage1$control)
   Zs1 <- da1$weighted_source_data;  Zt1 <- da1$target_data
 
-  if (!is.null(stage2)) {
-    da2 <- domain_adaptation(Zs1, Zt1,
-                             method = stage2$method, control = stage2$control)
-    Zs <- da2$weighted_source_data; Zt <- da2$target_data
-    K_all <- if (!is.null(da2$K)) da2$K else tcrossprod(rbind(Zs, Zt))
-  } else {
-    Zs <- Zs1; Zt <- Zt1;  K_all <- tcrossprod(rbind(Zs, Zt))
-  }
+  da2 <- domain_adaptation(Zs1, Zt1,
+                           method = stage2$method, control = stage2$control)
+  Zs <- da2$weighted_source_data; Zt <- da2$target_data
+  K_all <- if (!is.null(da2$K)) da2$K else tcrossprod(rbind(Zs, Zt))
   K_all <- center_kernel(K_all)
 
   n_s <- nrow(Zs); n_t <- nrow(Zt); n_all <- n_s + n_t
   idx_s <- 1:n_s; idx_t <- (n_s + 1):n_all
   oh <- to_onehot(source_labels); Ysrc <- oh$Y
-  Kss <- K_all[idx_s, idx_s]; Kts <- K_all[idx_t, idx_s]
+  Kss <- K_all[idx_s, idx_s, drop = FALSE]; Kts <- K_all[idx_t, idx_s, drop = FALSE]
 
   # Initial pseudo-labels
   W <- solve(Kss + lambda_ridge * diag(n_s), Ysrc)
@@ -159,20 +163,21 @@ domain_adaptation_m3d <- function(
   # The new features are the projections onto the eigenvectors,
   # scaled by the sqrt of eigenvalues.
   # We only keep components with positive eigenvalues.
-  k <- stage2$control$dim_subspace # Reuse the dimension parameter
+  k <- min(stage2$control$dim_subspace, n_all)
 
   eigenvalues <- eig_decomp$values[1:k]
-  eigenvectors <- eig_decomp$vectors[, 1:k]
+  eigenvectors <- .orient_columns(eig_decomp$vectors[, seq_len(k), drop = FALSE])
 
-  # Handle potential negative eigenvalues due to numerical precision
-  eigenvalues[eigenvalues < 0] <- 0
+  # Preserve the requested shape without magnifying null-space roundoff.
+  cutoff <- n_all * .Machine$double.eps * max(0, eigenvalues[1])
+  eigenvalues[eigenvalues <= cutoff] <- 0
 
   # The new feature representation for ALL data
-  Z_all_transformed <- eigenvectors %*% diag(sqrt(eigenvalues))
+  Z_all_transformed <- sweep(eigenvectors, 2L, sqrt(eigenvalues), "*")
 
   # 4. Split back into source and target
-  Zs_transformed <- Z_all_transformed[idx_s, ]
-  Zt_transformed <- Z_all_transformed[idx_t, ]
+  Zs_transformed <- Z_all_transformed[idx_s, , drop = FALSE]
+  Zt_transformed <- Z_all_transformed[idx_t, , drop = FALSE]
 
   # Return the NEW, TRANSFORMED features
   list(

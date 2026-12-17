@@ -7,29 +7,30 @@
 evaluate_shift(source, target, adapted_source, adapted_target)
 }
 \arguments{
+\item{source}{Numeric matrix (n_s × p) before adaptation.}
+
+\item{target}{Numeric matrix (n_t × p) before adaptation.}
+
 \item{adapted_source}{Numeric matrix: adapted source.}
 
 \item{adapted_target}{Numeric matrix: adapted target.}
-
-\item{source_data}{Numeric matrix (n_s × p) before adaptation.}
-
-\item{target_data}{Numeric matrix (n_t × p) before adaptation.}
 }
 \value{
 Data frame with columns \code{Metric}, \code{Before}, and \code{After}.
 }
 \description{
-\code{evaluate_shift} reports MMD and Wasserstein distances for original data
-and adapted data.
+Compare MMD and Wasserstein distance before and after adaptation. Both MMD
+estimates use an RBF kernel with bandwidth 1. The reported MMD is the
+square root of the nonnegative squared discrepancy returned by
+\code{\link{compute_mmd}}. Use \code{\link{distanceSummary}} to set another
+bandwidth or request squared MMD.
 }
 \examples{
-\dontrun{
-A <- matrix(rnorm(200), nrow = 20, ncol = 10)
-B <- matrix(rnorm(200, mean = 2), nrow = 20, ncol = 10)
-As <- matrix(rnorm(200), nrow = 20, ncol = 10)
-Bs <- matrix(rnorm(200, mean = 1.5), nrow = 20, ncol = 10)
-evaluate_shift(A, B, As, Bs)
-}
+set.seed(42)
+A <- matrix(rnorm(60), nrow = 20)
+B <- matrix(rnorm(60, sd = 2), nrow = 20)
+fit <- domain_adaptation(A, B, method = "coral")
+evaluate_shift(A, B, fit$weighted_source_data, fit$target_data)
 }
 \seealso{
 \code{\link{compute_mmd}}, \code{\link{compute_wasserstein}}

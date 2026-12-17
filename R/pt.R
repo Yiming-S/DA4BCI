@@ -23,8 +23,8 @@
 #'   \item Compute the parallel-transport map
 #'         \eqn{E = (C_T C_S^{-1})^{1/2}}.
 #'   \item Transform centered source features with
-#'         \eqn{M = E^{\mathsf T}} so that the resulting covariance equals
-#'         \eqn{C_T}.
+#'         \eqn{M = E^{\mathsf T}}. The covariance identity holds for the
+#'         shrinkage estimates. The raw sample covariances can still differ.
 #'   \item Add back the target mean to obtain the aligned source data.
 #' }
 #'
@@ -67,9 +67,15 @@ domain_adaptation_pt <- function(source_data, target_data) {
   C_S <- LW_covariance(Xs_c)
   C_T <- LW_covariance(Xt_c)
 
-  ## 2. Parallel-transport map  E = (C_T C_S^{-1})^{1/2} ------------------------
-  E <- matrix_power(C_T %*% solve(C_S), 0.5)      # SPD → SPD, well-defined
-  M <- t(E)                                       # right-multiplication map
+  # For C_S = L L^T, compute the square root through the similar symmetric
+  # matrix B = L^{-1} C_T L^{-T}. Symmetrizing C_T C_S^{-1} would change it.
+  L <- t(chol(C_S))
+  B <- forwardsolve(L, C_T)
+  B <- t(forwardsolve(L, t(B)))
+  ev <- eigen((B + t(B)) / 2, symmetric = TRUE)
+  if (any(ev$values <= 0)) stop("PT requires positive definite covariance estimates.")
+  root <- ev$vectors %*% (sqrt(ev$values) * t(ev$vectors))
+  M <- backsolve(t(L), t(L %*% root))
 
   ## 3. Transform source & restore target mean ---------------------------------
   Xs_aligned <- Xs_c %*% M

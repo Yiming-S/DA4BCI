@@ -14,8 +14,8 @@
 #' @param target_data A numeric matrix representing the target domain, with the same
 #'   number of columns as \code{source_data}.
 #' @param k An integer specifying the number of principal components to retain
-#'   (default = 10). This value is capped by \code{min(ncol(source_data), ncol(target_data))}
-#'   to ensure PCA dimensions are valid for both domains.
+#'   (default = 10). The feature count and each centered sample size (n - 1)
+#'   bound the number of components.
 #'
 #' @details
 #' \strong{Subspace Alignment} proceeds as follows:
@@ -59,33 +59,27 @@
 #' @export
 #####################################
 
-domain_adaptation_sa <- function(source_data, target_data, k = 10) { # , sigma = 1
+domain_adaptation_sa <- function(source_data, target_data, k = 10) {
+  if (ncol(source_data) != ncol(target_data)) {
+    stop("Source and target must have the same feature count")
+  }
+  k <- min(k, ncol(source_data), nrow(source_data) - 1L, nrow(target_data) - 1L)
+  if (!is.finite(k) || k < 1 || k != floor(k)) {
+    stop("SA requires positive integer k and at least two rows per domain")
+  }
 
-  # Compute initial MMD
-  # initial_mmd <- compute_mmd(source_data, target_data, sigma)
-  # cat("Initial MMD:", initial_mmd, "\n")
+  pca <- function(X) {
+    centered <- scale(X, center = TRUE, scale = FALSE)
+    sd <- sqrt(colSums(centered^2) / (nrow(X) - 1L))
+    sd[sd == 0] <- 1
+    scaled <- sweep(centered, 2L, sd, "/")
+    basis <- .orient_columns(svd(scaled, nu = 0, nv = k)$v)
+    list(basis = basis, scores = scaled %*% basis)
+  }
 
-  # Perform PCA on source and target data
-  k <- min(k, ncol(source_data))
-  pca_source <- prcomp(source_data, scale. = TRUE, rank. = k)
-  pca_target <- prcomp(target_data, scale. = TRUE, rank. = k)
-
-
-  # Ensure Z_s and Z_t have the same number of columns
-  Z_s <- pca_source$rotation
-  Z_t <- pca_target$rotation
-
-  # Compute the linear transformation matrix W
-  W <- crossprod(Z_s, Z_t)
-
-  # Project the source and target data to the aligned subspaces
-  weighted_source_data <- pca_source$x %*% W
-  projected_target_data <- pca_target$x
-
-  # final_mmd <- compute_mmd(weighted_source_data, projected_target_data, sigma)
-  # cat("Final MMD:", final_mmd, "\n")
-
-  return(list(weighted_source_data = weighted_source_data,
-              target_data = projected_target_data,
-              eigenvalue = W))
+  src <- pca(source_data)
+  tgt <- pca(target_data)
+  W <- crossprod(src$basis, tgt$basis)
+  list(weighted_source_data = src$scores %*% W,
+       target_data = tgt$scores, eigenvalue = W)
 }

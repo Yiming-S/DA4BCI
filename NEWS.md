@@ -1,3 +1,27 @@
+# DA4BCI (development version)
+
+* PT now uses a symmetric similarity transform to compute the principal
+  square root, including when the two covariance matrices do not commute.
+* `evaluate_shift()` now reports MMD at bandwidth 1. Older values labeled
+  MMD were squared. `compute_mmd()` still returns MMD squared.
+* TCA uses a symmetric reduction of the generalized eigenproblem. MIDA
+  uses the leading eigenvectors of the centered dependence and variance
+  objective. Use the dependence-minimizing mode for domain invariance.
+* SA uses sample standard deviations. The two implementations share an
+  orientation convention for principal axes. RD reports the covariance
+  of the right-multiplied features using the regularized source covariance.
+* A shared seeded permutation makes the bandwidth subsample and stratified
+  domain-classification folds reproducible across R and Python. OT removes
+  large row and column cost offsets before computing its kernel.
+* Uniform Wasserstein transport now uses integer masses before normalization.
+  Principal angles use residuals to retain precision near zero.
+* OT now scales its default regularization to the costs and allows 1,000
+  iterations. To select the earlier settings, pass `eps = 0.05` and
+  `maxit = 500`. Check the convergence flag in either case.
+* M3D and GFK suppress numerical noise in null-space directions before
+  taking square roots.
+* These changes affect numerical results. Recompute affected analyses.
+
 # DA4BCI 0.1.0
 
 ## Fixed (correctness — ported from DA4BCI-Python, verified by a cross-language golden test)
@@ -24,7 +48,7 @@
   any sample sizes, with the default subspace dimension taken from the *centered*
   rank.
 * **`sigma_med` is now reproducible by default** (`seed = 0` instead of `NULL`),
-  so the RBF bandwidth — and every MMD / Energy / KMM value built on it — no
+  so the RBF bandwidth — and every MMD / KMM value built on it — no
   longer changes run-to-run when the inputs are subsampled.
 
 Initial release.

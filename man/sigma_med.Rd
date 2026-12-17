@@ -4,7 +4,7 @@
 \alias{sigma_med}
 \title{Robust Median-Distance Heuristic for RBF Bandwidth}
 \usage{
-sigma_med(X, Y, m = 400, seed = NULL)
+sigma_med(X, Y, m = 400, seed = 0)
 }
 \arguments{
 \item{X}{Numeric matrix (n_1 × p).}
@@ -14,7 +14,8 @@ sigma_med(X, Y, m = 400, seed = NULL)
 \item{m}{Integer: maximum number of rows used. If total rows exceed \code{m},
 a uniform without-replacement subsample is taken. Default \code{400}.}
 
-\item{seed}{Optional integer seed for reproducibility.}
+\item{seed}{Integer seed for reproducible subsampling. The default is
+\code{0}. Use \code{NULL} for a random subsample.}
 }
 \value{
 Positive scalar median Euclidean distance; \code{NA_real_} if insufficient data.

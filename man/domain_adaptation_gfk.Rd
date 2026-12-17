@@ -16,15 +16,17 @@ of columns as \code{source_data}.}
 
 \item{dim_subspace}{An integer specifying the dimensionality of the principal
 subspace retained for both source and target. Defaults to 10, but is capped
-by \code{min(ncol(source_data), ncol(target_data))}.}
+by the number of features and the smaller sample count. Choose a
+subspace dimension below the feature count.}
 }
 \value{
 A list containing:
 \describe{
-\item{\code{weighted_source_data}}{The source data projected by the GFK matrix \code{G}.}
-\item{\code{target_data}}{The target data projected by the same GFK matrix.}
-\item{\code{G}}{A \eqn{d \times d} geodesic flow kernel derived from the PCA bases
-of source and target.}
+\item{\code{weighted_source_data}}{The source data projected by \eqn{G^{1/2}}, so
+that Euclidean inner products in the transformed space equal the GFK kernel.}
+\item{\code{target_data}}{The target data projected by the same \eqn{G^{1/2}}.}
+\item{\code{G}}{A \eqn{p \times p} geodesic flow kernel built from the principal
+angles between the source and target PCA subspaces.}
 }
 }
 \description{
@@ -33,7 +35,7 @@ between source and target domains by modeling a continuous geodesic path
 on the Grassmann manifold. It first extracts principal subspaces for both
 domains via PCA, then integrates along the path between these two subspaces
 to construct a kernel matrix \code{G}. Both source and target data are
-subsequently projected by \code{G}, reducing domain discrepancies.
+subsequently projected by \eqn{G^{1/2}}.
 }
 \details{
 \strong{Geodesic Flow Kernel (GFK)} constructs a smooth interpolation on the

@@ -14,8 +14,8 @@ columns = features).}
 number of columns as \code{source_data}.}
 
 \item{k}{An integer specifying the number of principal components to retain
-(default = 10). This value is capped by \code{min(ncol(source_data), ncol(target_data))}
-to ensure PCA dimensions are valid for both domains.}
+(default = 10). The feature count and each centered sample size (n - 1)
+bound the number of components.}
 }
 \value{
 A list containing:

@@ -8,39 +8,28 @@ Authors@R:
         person("David", "Degras", email = "david.degras@umb.edu", role = "aut",
                comment = c(ORCID = "0000-0002-7221-584X"))
     )
-Description: 
-    Provides a comprehensive suite of domain adaptation methods tailored for 
-    EEG-based brain-computer interface (BCI) applications. The package offers 
-    a unified interface for numerous algorithms, including Transfer Component 
-    Analysis (TCA), Subspace Alignment (SA), Maximum Independence Domain 
-    Adaptation (MIDA), Correlation Alignment (CORAL), Geodesic Flow Kernel (GFK), 
-    Aligned Riemannian Transport (ART), Parallel Transport (PT), Manifold-based 
-    Multi-step Domain Adaptation (M3D), and Optimal Transport (OT). It also 
-    includes a robust evaluation framework with functions to compute key 
-    distance metrics like Maximum Mean Discrepancy (MMD), Wasserstein Distance, 
-    and Energy Distance. These tools help align EEG distributions across 
-    sessions or subjects to mitigate data shifts and improve model robustness.
-Depends: 
-    R (>= 3.5.0),
+Description:
+    Aligns EEG feature matrices across recording sessions or participants
+    using ten domain adaptation methods. A shared interface supports
+    subspace, kernel, covariance and optimal transport methods. Distribution
+    distances and diagnostic plots compare the source and target samples
+    before and after alignment.
+URL: https://yiming-s.github.io/DA4BCI/, https://github.com/Yiming-S/DA4BCI
+BugReports: https://github.com/Yiming-S/DA4BCI/issues
+Depends:
+    R (>= 3.5.0)
+Imports:
     ggplot2,
-    Rtsne,
     MASS,
+    quadprog,
     RSpectra,
-    geigen,
-    pracma
-Imports: 
-    transport (>= 0.13-1),
-    ggplot2,
     Rtsne,
-    MASS,
-    RSpectra,
-    geigen,
-    pracma,
-    gridExtra
+    transport (>= 0.13-1)
+Suggests:
+    gridExtra,
+    testthat (>= 3.0.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
-Suggests: 
-    testthat (>= 3.0.0)
+RoxygenNote: 7.3.2
 Config/testthat/edition: 3

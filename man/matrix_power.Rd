@@ -16,7 +16,15 @@ matrix_power(
 \arguments{
 \item{A}{Numeric symmetric positive definite matrix (p × p).}
 
-\item{pow}{Numeric exponent (e.g., 1, 0, -1, ±1/2, etc.).}
+\item{pow}{Numeric exponent, such as 1, 0, -1 or 0.5.}
+
+\item{eig_eps}{Lower bound for eigenvalues in the spectral calculation.}
+
+\item{ridge_eps}{Initial diagonal regularization for eigendecomposition.}
+
+\item{max_retry}{Maximum number of eigendecomposition attempts.}
+
+\item{verbose}{If \code{TRUE}, report numerical fallback steps.}
 }
 \value{
 Numeric (p × p) matrix \eqn{A^{\mathrm{pow}}}.
@@ -26,8 +34,8 @@ Numeric (p × p) matrix \eqn{A^{\mathrm{pow}}}.
 symmetric eigendecomposition.
 }
 \details{
-Uses eigenvalues clamped below by \code{1e-8} to guard numerical issues; handles
-common shortcuts for \code{pow} in \{1, 0, -1\}.
+The spectral calculation floors eigenvalues at \code{eig_eps}.
+Powers 1, 0 and -1 use shortcuts when available.
 }
 \examples{
 \dontrun{

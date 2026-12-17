@@ -10,19 +10,20 @@ domain_adaptation_tca(source_data, target_data, k = 10, sigma = 1, mu = 1)
 \item{source_data}{A numeric matrix (observations by rows, features by columns)
 representing the source domain.}
 
-\item{target_data}{A numeric matrix of the same shape for the target domain.}
+\item{target_data}{A target matrix with the same feature columns as the source.}
 
 \item{k}{An integer specifying the number of latent components. Default = 10.}
 
 \item{sigma}{A numeric value for the RBF kernel bandwidth. Default = 1.}
 
-\item{mu}{A numeric regularization term. Default = 1.}
+\item{mu}{A positive regularization term. Default = 1.}
 }
 \value{
 A list containing:
 \describe{
 \item{weighted_source_data}{Transformed source data in TCA subspace.}
 \item{target_data}{Transformed target data in TCA subspace.}
+\item{eigenvalue}{Projection coefficients normalized in the centered kernel metric.}
 }
 }
 \description{

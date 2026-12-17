@@ -22,16 +22,18 @@ domain_adaptation_m3d(
 \item{source_data}{A numeric matrix representing the source domain (rows = samples,
 columns = features).}
 
-\item{source_labels}{A factor or vector of class labels for the source domain.}
+\item{source_labels}{A factor or vector with one nonmissing label per source row.}
 
 \item{target_data}{A numeric matrix representing the target domain with the same
 number of columns as \code{source_data}.}
 
 \item{stage1}{A list specifying the method and control parameters for the first
-alignment stage (e.g., TCA, PCA). Default: \code{list(method = "tca", control = list(k = NULL, sigma = 1))}.}
+alignment stage. Passing \code{NULL} uses the default TCA configuration
+with automatic dimension selection and \code{sigma = 1}.}
 
 \item{stage2}{A list specifying the method and control parameters for the second
-alignment stage (e.g., SA). Default: \code{list(method = "sa", control = list(k = 10))}.}
+alignment stage. Passing \code{NULL} uses the default SA configuration
+with \code{k = 10}.}
 
 \item{l_iter}{Number of iterations for label refinement and class-wise alignment. Default: 10.}
 
@@ -62,7 +64,7 @@ followed by iterative refinement of class-aware alignment with pseudo-labels.
 \strong{Multi-step Manifold Alignment with Dynamic Distribution (M3D)} proceeds as:
 \enumerate{
 \item Use stage-1 transformation (e.g., TCA) to reduce marginal domain shift.
-\item Apply optional stage-2 transformation (e.g., SA) to further align subspaces.
+\item Apply a stage-2 transformation (e.g., SA) to further align subspaces.
 \item Construct a kernel matrix over aligned features and apply a class-aware MMD
 penalty using pseudo-labels for the target domain.
 \item Iteratively update pseudo-labels via ridge regression and recompute

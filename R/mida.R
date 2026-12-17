@@ -7,8 +7,7 @@
 #' domain labels (0 for source, 1 for target) and applies a kernel-based approach
 #' (via HSIC) to either \emph{maximize} or \emph{minimize} the dependence between
 #' the feature space and these domain labels. By setting \code{max = TRUE} or
-#' \code{max = FALSE}, one can highlight or suppress domain-specific differences,
-#' helping to better align source and target distributions for improved transfer.
+#' \code{max = FALSE}, one can highlight or suppress domain-specific differences.
 #'
 #' @param source_data A numeric matrix representing the source domain,
 #'   with rows as observations and columns as features.
@@ -18,8 +17,7 @@
 #'   to retain in the final subspace. Default is 10.
 #' @param sigma A numeric bandwidth parameter for the RBF kernel used
 #'   in the domain-adaptation procedure. Default is 1.
-#' @param mu A numeric regularization term (default = 0.1) that balances
-#'   the independence objective against potential overfitting.
+#' @param mu Positive weight on projected variance (default = 0.1).
 #' @param max A logical indicating whether to maximize (\code{TRUE}) or minimize
 #'   (\code{FALSE}) the domain dependence. Default is \code{TRUE}.
 #'
@@ -31,14 +29,16 @@
 #' }
 #'
 #' @details
-#' \strong{MIDA (Maximum/Minimum Independence Domain Adaptation)} constructs
-#' an RBF kernel for both feature data and domain labels, then formulates a
-#' generalized eigenvalue problem under the HSIC framework. When \code{max = TRUE},
-#' it seeks to maximize the association between features and the domain label,
-#' potentially accentuating domain-specific structures. When \code{max = FALSE},
-#' it aims to \emph{minimize} this association to reduce cross-domain discrepancy.
-#' The parameter \code{mu} adds a regularization term that prevents overfitting
-#' and stabilizes the solution in high-dimensional settings.
+#' The augmented features use an RBF kernel K. The domain kernel D is 1 for
+#' observations from the same domain and 0 otherwise. With centering matrix H,
+#' \code{max = FALSE} uses the leading eigenvectors of
+#' \eqn{K(\mu H - HDH)K}, the independence objective in Eq. (7) of Yan et al.
+#' The default \code{max = TRUE} retains the package's dependence-seeking
+#' mode and uses the opposite sign for the domain term.
+#'
+#' @references
+#' Yan et al. Learning Domain-Invariant Subspace Using Domain Features and
+#' Independence Maximization. \doi{10.1109/TCYB.2016.2633306}.
 #'
 #' @examples
 #' \dontrun{
@@ -64,59 +64,18 @@ domain_adaptation_mida <- function(source_data, target_data,
   n_s <- nrow(source_data)
   n_t <- nrow(target_data)
 
-  # Create domain feature vectors
-  source_domain_labels <- rep(0, n_s)
-  target_domain_labels <- rep(1, n_t)
-
-  # Combine source and target data
-  data_combined <- rbind(source_data, target_data)
-  domain_features <- c(source_domain_labels, target_domain_labels)
-
-  # Augment data with domain labels
-  augmented_data <- cbind(data_combined, domain_features)
-
-  # Compute the kernel matrix using RBF kernel
-  nrm_augmented <- rowSums(augmented_data^2)
-  K <- exp((-0.5 / sigma^2) * (outer(nrm_augmented, nrm_augmented, "+") -
-                                 2 * tcrossprod(augmented_data)))
-
-  # Construct the kernel matrices for HSIC
-  K_x <- K
-  K_d <- outer(domain_features, domain_features, FUN = function(x, y) as.numeric(x == y))
-
-  # Centering matrix
-  n <- n_s + n_t
-  H <- diag(n) - (1 / n) * matrix(1, n, n)
-
-  # Build the M matrix (maximum or minimum domain dependence)
-  if (max) {
-    M <- K_x %*% H %*% K_d %*% H %*% K_x + mu * K_x %*% H %*% K_x
-  } else {
-    M <- K_x %*% H %*% K_d %*% H %*% K_x - mu * K_x %*% H %*% K_x
-  }
-
-  # Compute the KH matrix
-  KH <- K_x %*% H %*% K_x
-
-  # Solve the generalized eigenvalue problem
-  eigen_result <- tryCatch(
-    geigen(M, KH, TRUE),
-    error = function(e) geigen(M, KH, FALSE)
-  )
-
-  # Select and process the top k eigenvectors
-  W <- eigen_result$vectors[, 1:k]
-  W <- Re(W)
-
-  # Project the data
-  Z <- K_x %*% W
-  Z <- Re(Z)
-
-  # Split the projected data back into source and target
-  weighted_source_data <- Z[1:n_s, ]
-  projected_target_data <- Z[-(1:n_s), ]
-
-  return(list(weighted_source_data = weighted_source_data,
-              target_data = projected_target_data,
-              eigenvalue = W))
+  if (!is.finite(mu) || mu <= 0) stop("mu must be positive")
+  domain <- c(rep(0, n_s), rep(1, n_t))
+  augmented <- cbind(rbind(source_data, target_data), domain)
+  K <- rbf_kernel(augmented, augmented, sigma)
+  diag(K) <- 1
+  # HKdH is twice the outer product of the centered binary indicator.
+  KH <- K - rowMeans(K)
+  direction <- KH %*% domain
+  sign_d <- if (max) 2 else -2
+  objective <- mu * tcrossprod(KH) + sign_d * tcrossprod(direction)
+  W <- .orient_columns(.leading_vectors(objective, k))
+  Z <- K %*% W
+  list(weighted_source_data = Z[seq_len(n_s), , drop = FALSE],
+       target_data = Z[-seq_len(n_s), , drop = FALSE], eigenvalue = W)
 }

@@ -39,8 +39,8 @@ shrinkage estimator.
 \item Compute the parallel-transport map
 \eqn{E = (C_T C_S^{-1})^{1/2}}.
 \item Transform centered source features with
-\eqn{M = E^{\mathsf T}} so that the resulting covariance equals
-\eqn{C_T}.
+\eqn{M = E^{\mathsf T}}. The covariance identity holds for the
+shrinkage estimates. The raw sample covariances can still differ.
 \item Add back the target mean to obtain the aligned source data.
 }
 }

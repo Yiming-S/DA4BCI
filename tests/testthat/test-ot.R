@@ -39,14 +39,15 @@ test_that("OT plan has correct marginals", {
   src <- matrix(rnorm(n_s * 5), nrow = n_s, ncol = 5)
   tgt <- matrix(rnorm(n_t * 5, mean = 1), nrow = n_t, ncol = 5)
 
-  res <- domain_adaptation_ot(src, tgt, eps = 0.05, maxit = 1000, tol = 1e-8)
+  tol <- 1e-8
+  res <- domain_adaptation_ot(src, tgt, eps = 0.05, maxit = 2000, tol = tol)
+  row_error <- max(abs(rowSums(res$ot_plan) - 1 / n_s))
+  col_error <- max(abs(colSums(res$ot_plan) - 1 / n_t))
 
-  if (res$converged) {
-    # Row sums should be close to 1/n_s
-    expect_equal(rowSums(res$ot_plan), rep(1 / n_s, n_s), tolerance = 1e-5)
-    # Col sums should be close to 1/n_t
-    expect_equal(colSums(res$ot_plan), rep(1 / n_t, n_t), tolerance = 1e-5)
-  }
+  expect_true(res$converged)
+  expect_lte(row_error, tol)
+  expect_lte(col_error, tol)
+  expect_equal(res$residual, max(row_error, col_error))
 })
 
 test_that("OT plan is non-negative", {

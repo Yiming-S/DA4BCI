@@ -8,17 +8,17 @@
 #' particularly in EEG-based scenarios. Users can choose among TCA (Transfer Component
 #' Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 #' RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
-#' ART (Aligned Riemannian Transport), PT (Parallel Transport), or M3D (Manifold-based
-#' multi-step Domain adaptation with Dynamic distribution).
+#' ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
+#' or M3D (Manifold-based Multi-step Domain Adaptation).
 #' The method-specific parameters are passed via the \code{control} list.
 #'
-#' @param source_data A numeric matrix (or data frame) representing the source domain, with
+#' @param source_data A numeric matrix or data frame representing the source domain, with
 #'   rows as observations and columns as features.
-#' @param target_data A numeric matrix (or data frame) representing the target domain, with
+#' @param target_data A numeric matrix or data frame representing the target domain, with
 #'   the same number of columns as \code{source_data}.
 #' @param method A character string specifying the chosen domain adaptation method. Valid
 #'   choices are \code{"tca"}, \code{"sa"}, \code{"mida"}, \code{"rd"}, \code{"coral"},
-#'   \code{"gfk"}, \code{"art"}, \code{"pt"}, or \code{"m3d"}. Defaults to \code{"sa"}.
+#'   \code{"gfk"}, \code{"art"}, \code{"pt"}, \code{"ot"}, or \code{"m3d"}. Defaults to \code{"sa"}.
 #' @param control A named list of additional parameters passed to the selected method. For example:
 #' \itemize{
 #'   \item \code{tca}: \code{k}, \code{sigma}, \code{mu}
@@ -29,6 +29,7 @@
 #'   \item \code{gfk}: \code{dim_subspace}
 #'   \item \code{art}: (none; two-argument ART routine)
 #'   \item \code{pt}:  (none; two-argument PT routine)
+#'   \item \code{ot}: \code{eps}, \code{maxit}, \code{tol}, \code{cost}
 #'   \item \code{m3d}: \code{source_labels}, \code{stage1}, \code{stage2},
 #'                     \code{l_iter}, \code{lambda_ridge}, \code{eta_kernel},
 #'                     \code{label_offset}, \code{expl_var}, \code{max_dim}
@@ -43,8 +44,8 @@
 #'   data onto a latent space to reduce distribution mismatch.}
 #'   \item{\strong{SA}}{Subspace Alignment: learns a linear alignment between
 #'   source and target principal components.}
-#'   \item{\strong{MIDA}}{Maximum (or Minimum) Independence Domain Adaptation:
-#'   adjusts feature representations to control domain dependence.}
+#'   \item{\strong{MIDA}}{Use \code{control = list(max = FALSE)} to penalize
+#'   dependence on domain labels. The default emphasizes domain dependence.}
 #'   \item{\strong{RD}}{Riemannian Distance alignment using covariance rotation.}
 #'   \item{\strong{CORAL}}{Correlation Alignment: matches second-order statistics
 #'   (covariance) via whitening and re-coloring.}
@@ -52,8 +53,10 @@
 #'   target subspaces along the Grassmann manifold.}
 #'   \item{\strong{ART}}{Aligned Riemannian Transport: aligns covariances by
 #'   whitening at the source and coloring with the target SPD geometry.}
-#'   \item{\strong{PT}}{Parallel Transport: exact Riemannian alignment via the
-#'   map \eqn{E=(C_T C_S^{-1})^{1/2}}}
+#'   \item{\strong{PT}}{Parallel Transport aligns the shrinkage covariance
+#'   estimates via the map \eqn{E=(C_T C_S^{-1})^{1/2}}.}
+#'   \item{\strong{OT}}{Optimal Transport maps source samples toward the target
+#'   using an entropy-regularized transport plan.}
 #'   \item{\strong{M3D}}{Manifold-based multi-step Domain adaptation with Dynamic
 #'   distribution: two-stage alignment followed by iterative kernel refinement.}
 #' }
@@ -64,6 +67,8 @@
 #'   \item{\code{target_data}}{A transformed version of the target data (if relevant).}
 #'   \item{\code{rotation_matrix}}{(RD only) The rotation used to align covariances.}
 #'   \item{\code{transformation_matrix}}{(ART/PT) The linear map applied to the source data.}
+#'   \item{\code{converged}, \code{residual}}{(OT) Whether the transport plan
+#'   met the marginal tolerance and the final maximum absolute marginal error.}
 #' }
 #'
 #' @references
@@ -92,7 +97,7 @@
 #' Information Engineering* (pp. 877–894).
 #'
 #' Zanini, P., Congedo, M., Jutten, C., Said, S., & Berthoumieu, Y. (2017)
-#' *Transfer learning: A Riemannian geometry framework with applications to brain–computer interfaces.*.
+#' *Transfer learning: A Riemannian geometry framework with applications to brain–computer interfaces.*
 #' IEEE Transactions on Biomedical Engineering, 65(5), 1107-1116.
 #'
 #'
@@ -128,6 +133,11 @@ domain_adaptation <- function(source_data,
                               method  = "sa",
                               control = list()) {
 
+  source_data <- as.matrix(source_data)
+  target_data <- as.matrix(target_data)
+  if (!is.numeric(source_data) || !is.numeric(target_data) ||
+      ncol(source_data) != ncol(target_data))
+    stop("Provide numeric matrices with the same number of features.")
   method <- match.arg(method,
                       choices = c("tca", "sa", "mida", "rd",
                                   "coral", "gfk", "art", "pt", "m3d", "ot"))
@@ -178,8 +188,8 @@ domain_adaptation <- function(source_data,
 
     # OT
   } else if (method == "ot") {      # Entropy-Regularized OT (Sinkhorn–Knopp) with Barycentric Mapping
-    eps     <- control$eps    %||% 0.05
-    maxit   <- control$maxit  %||% 500
+    eps     <- control$eps
+    maxit   <- control$maxit  %||% 1000
     tol     <- control$tol    %||% 1e-7
     cost    <- control$cost   %||% "sqeuclidean"
     return(domain_adaptation_ot(source_data, target_data, eps = eps, maxit = maxit,
@@ -190,20 +200,12 @@ domain_adaptation <- function(source_data,
     if (is.null(control$source_labels))
       stop("method = 'm3d' requires  control$source_labels")
 
-    stage1 <- control$stage1 %||%
-      list(method = "tca",
-           control = list(k = NULL, sigma = 1))
-
-    stage2 <- control$stage2 %||%
-      list(method = "sa",
-           control = list(k = 10))
-
     return(domain_adaptation_m3d(
       source_data   = source_data,
       source_labels = control$source_labels,
       target_data   = target_data,
-      stage1        = stage1,
-      stage2        = stage2,
+      stage1        = control$stage1,
+      stage2        = control$stage2,
       l_iter        = control$l_iter        %||% 10,
       lambda_ridge  = control$lambda_ridge  %||% 1e-2,
       eta_kernel    = control$eta_kernel    %||% 0.1,
@@ -214,9 +216,8 @@ domain_adaptation <- function(source_data,
 }
 
 
-#' @importFrom stats  cov dist median prcomp
-#' @importFrom transport  wasserstein1d
-#' @importFrom geigen geigen
-#' @importFrom graphics plot
-#' @importFrom utils  head tail
+#' @importFrom stats cov dist median prcomp sd
 NULL
+
+# Columns created by plot_data_comparison() and evaluated by ggplot2::aes().
+utils::globalVariables(c("PC1", "PC2", "Label"))

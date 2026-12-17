@@ -11,7 +11,8 @@ compute_distance_matrix(source, target, eps = 1e-12)
 
 \item{target}{Numeric matrix (n_t × p) with the same number of columns.}
 
-\item{eps}{Numeric tolerance to clamp tiny negative squared distances to zero.}
+\item{eps}{Retained for compatibility with earlier calls. All negative
+squared distances caused by floating-point roundoff are clamped to zero.}
 }
 \value{
 Numeric matrix (n_s × n_t) of Euclidean distances.
@@ -22,7 +23,7 @@ rows of \code{source} and \code{target}.
 }
 \details{
 Uses the identity \eqn{\|x-y\|^2 = \|x\|^2+\|y\|^2-2x^\top y}. Squared distances
-in \((-{\tt eps},0)\) are set to 0; values below \(-{\tt eps}\) are flagged \code{NA}.
+below zero are clamped to zero before taking the square root.
 }
 \examples{
 \dontrun{

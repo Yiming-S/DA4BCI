@@ -4,7 +4,7 @@
 \alias{proxy_a_distance}
 \title{Proxy A-Distance via Ridge LDA with K-Fold CV}
 \usage{
-proxy_a_distance(Xs, Xt, folds = 5, ridge = 0.001, seed = NULL)
+proxy_a_distance(Xs, Xt, folds = 5, ridge = 0.001, seed = 0)
 }
 \arguments{
 \item{Xs}{Numeric matrix (n_s × p): source.}
@@ -15,7 +15,8 @@ proxy_a_distance(Xs, Xt, folds = 5, ridge = 0.001, seed = NULL)
 
 \item{ridge}{Ridge added to pooled covariance. Default \code{1e-3}.}
 
-\item{seed}{Optional integer seed.}
+\item{seed}{Integer seed for the cross-validation splits. The default
+is \code{0}. Use \code{NULL} for random splits.}
 }
 \value{
 List with \code{pad} and \code{err} (symmetrized error).

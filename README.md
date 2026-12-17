@@ -1,113 +1,101 @@
 # DA4BCI
 
-**A Unified Framework for Domain Adaptation in EEG-based Brain-Computer Interfaces.**
+EEG features can shift between recording sessions or participants, making it harder to reuse a trained decoder. **DA4BCI lets you compare 10 domain adaptation methods in R and measure the shift before and after alignment.**
 
-<p align="center">
-  <img src="man/figures/da4bci-cover.svg" alt="DA4BCI cover: source and target EEG feature distributions aligned by domain adaptation methods" width="100%">
-</p>
+[Quick start](#quick-start) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [DA4BCI-Python](https://github.com/Yiming-S/DA4BCI-Python) · [Citation](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff)
 
-R implementation of DA4BCI — a comprehensive toolkit of domain adaptation methods, distance metrics, and evaluation tools for EEG-based BCI applications. The package provides a unified interface to align EEG distributions across sessions or subjects, mitigating distributional shift and improving model robustness.
-
-> Looking for the Python version? See [DA4BCI-Python](https://github.com/Yiming-S/DA4BCI-Python).
+![Source and target EEG features from two sessions and example alignment methods](man/figures/da4bci-cover.svg)
 
 ## Installation
 
-Requires R >= 3.5.0.
+Use R 3.5.0 or later. From an R session, run
 
 ```r
-install.packages("remotes")
-remotes::install_github("Yiming-S/DA4BCI", force = TRUE)
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+remotes::install_github("Yiming-S/DA4BCI")
 ```
 
-## Quick Start
+## Quick start
+
+Start after feature extraction, before training or evaluating a classifier. Use two numeric matrices with one observation per row and the same features in the same column order. The source contains earlier recordings. The target contains the recordings you want to adapt to.
+
+This example changes the scales of three features. CORAL uses unlabeled target observations to match the source covariance to the target covariance.
 
 ```r
 library(DA4BCI)
 
-# Simulate EEG-like source and target features
-set.seed(1)
-source_data <- matrix(rnorm(100 * 20), 100, 20)
-target_data <- matrix(rnorm(100 * 20) + 0.5, 100, 20)
+# Six simulated trials per session, with the same three features.
+source_data <- rbind(c(1, 2, 3), c(2, 0, 1), c(3, 2, 0),
+                     c(2, 4, 1), c(0, 2, 3), c(1, 1, 4))
+source_data <- scale(source_data, center = TRUE, scale = FALSE)
+target_data <- sweep(source_data, 2, c(2, 0.5, 1.5), "*")
+fit <- domain_adaptation(source_data, target_data, method = "coral",
+                         control = list(lambda = 1e-5))
+aligned <- fit$weighted_source_data
 
-# Apply domain adaptation (unified interface)
-res <- domain_adaptation(
-  source_data,
-  target_data,
-  method  = "coral",
-  control = list(lambda = 1e-5)
-)
-
-adapted_source <- res$weighted_source_data
-adapted_target <- res$target_data
-
-# Quantify distribution alignment
-distanceSummary(adapted_source, adapted_target, format = "table")
+gap <- function(x) norm(cov(x) - cov(target_data), "F")
+cat(sprintf("Before %.6f  After %.6f\n", gap(source_data), gap(aligned)))
 ```
 
-## Available Methods
+```text
+Before 6.111107  After 0.000876
+```
 
-All methods are dispatched through the unified `domain_adaptation()` function or can be called directly.
+The gap is the Frobenius norm of the difference between the two sample covariance matrices. A value of zero means that the covariances match. For other methods, use both returned matrices, `weighted_source_data` and `target_data`, since some methods transform both domains.
 
-| Method    | Function                       | Description                                                |
-| --------- | ------------------------------ | ---------------------------------------------------------- |
-| **TCA**   | `domain_adaptation_tca`        | Transfer Component Analysis                                |
-| **SA**    | `domain_adaptation_sa`         | Subspace Alignment                                         |
-| **CORAL** | `domain_adaptation_coral`      | Correlation Alignment                                      |
-| **GFK**   | `domain_adaptation_gfk`        | Geodesic Flow Kernel                                       |
-| **MIDA**  | `domain_adaptation_mida`       | Maximum Independence Domain Adaptation                     |
-| **RD**    | `domain_adaptation_riemannian` | Riemannian Distance alignment                              |
-| **ART**   | `domain_adaptation_art`        | Aligned Riemannian Transport                               |
-| **PT**    | `domain_adaptation_pt`         | Parallel Transport on the SPD manifold                     |
-| **OT**    | `domain_adaptation_ot`         | Entropy-regularized Optimal Transport (Sinkhorn)           |
-| **M3D**   | `domain_adaptation_m3d`        | Manifold-based Multi-step Domain Adaptation                |
+## Measure distribution shift
 
-## Evaluation Tools
-
-DA4BCI includes a set of distance metrics for quantitatively assessing the effect of adaptation:
-
-- **Euclidean Distance Matrix** — efficient pairwise distances between datasets.
-- **Wasserstein Distance** — minimal transport cost between distributions.
-- **Maximum Mean Discrepancy (MMD)** — kernel-based discrepancy, sensitive to subtle shifts.
-- **Energy Distance** — empirical-distribution discrepancy from pairwise distances.
-- **Mahalanobis Distance** — whitening-aware distance with optional shrinkage covariance.
-
-The `distanceSummary()` function bundles these into a single table for quick before/after comparison.
+`distanceSummary()` compares one pair of matrices. Use the same kernel bandwidth before and after alignment to compare maximum mean discrepancy (MMD).
 
 ```r
-distanceSummary(
-  source_data,
-  target_data,
-  include = c("MMD", "Energy", "Wasserstein", "Mahalanobis"),
-  format  = "table"
-)
+bandwidth <- sigma_med(source_data, target_data)
+for (x in list(source_data, aligned)) {
+  print(distanceSummary(x, target_data, sigma = bandwidth,
+                        include = c("MMD", "Energy"), format = "table"))
+}
 ```
 
-## Algorithm Selection
+| Metric | Before | After CORAL |
+| --- | ---: | ---: |
+| MMD | 0.207036 | 0.173156 |
+| Energy distance | 0.665737 | 0.693489 |
 
-For a practical method-selection guide organized by shift type, data representation, supervision level, and risk, see [ALGORITHM_SELECTION_GUIDE.md](ALGORITHM_SELECTION_GUIDE.md).
+The covariance gap and MMD decrease, while energy distance increases. To measure decoder performance, compare predictions with and without adaptation on held-out labels. Restrict target data to features available at the intended prediction time.
 
-Quick rules of thumb:
+The summary also supports `MMD2` (squared MMD), `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. Use `compute_distance_matrix()` for pairwise Euclidean distances. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance. `compute_mmd()` returns MMD squared.
 
-- Start with `SA` and `CORAL` as fast linear baselines.
-- If covariance structure dominates, move to `PT` and `ART`; keep `RD` as a lightweight baseline.
-- If mismatch looks nonlinear or cluster-wise, try `OT`.
-- If you have reliable source labels and need class-aware refinement, try `M3D`.
+## Methods
 
-## Testing
+Call `domain_adaptation()` with a lowercase `method` value. For a first comparison, try CORAL for covariance shifts and SA for subspace shifts.
 
-```r
-devtools::test()
-```
+| Method | Argument | Main operation |
+| --- | --- | --- |
+| Correlation Alignment | `"coral"` | Match the target covariance. |
+| Subspace Alignment | `"sa"` | Align principal subspaces. |
+| Transfer Component Analysis | `"tca"` | Learn shared kernel components. |
+| Maximum Independence Domain Adaptation | `"mida"` | Control dependence on domain labels. |
+| Geodesic Flow Kernel | `"gfk"` | Integrate along a path between subspaces. |
+| Riemannian Distance alignment | `"rd"` | Rotate covariance eigenvectors. |
+| Parallel Transport | `"pt"` | Transport the source covariance and match the target mean. |
+| Aligned Riemannian Transport | `"art"` | Align features using shrinkage estimates and Riemannian transport. |
+| Optimal Transport | `"ot"` | Map observations using a regularized transport plan. Check `converged` and `residual`. |
+| Manifold-based Multi-step Domain Adaptation | `"m3d"` | Refine alignment using source labels and target pseudo-labels. |
 
-## License
+OT now selects regularization from the data and allows 1,000 iterations. Check the returned `epsilon`, `converged` and `residual` before using the result. To reproduce the earlier settings, specify `eps` of 0.05 and `maxit` of 500.
 
-MIT
+For M3D, pass `control = list(source_labels = y)` with one label per source row. For MIDA, use `control = list(max = FALSE)` to penalize domain dependence. The historical default emphasizes dependence. See the [method selection guide](https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md) for input formats and method assumptions.
 
-## Authors
+## Development and support
 
-- Yiming Shen — yiming.shen001@umb.edu
-- David Degras — david.degras@umb.edu
+Clone this repository and open its root directory. Install `devtools`, then run `devtools::install_deps(dependencies = TRUE)` and `devtools::test()` in R.
 
----
+Report issues with a minimal simulated example, input dimensions and package versions in [GitHub Issues](https://github.com/Yiming-S/DA4BCI/issues).
 
-**Maintainer:** [Yiming Shen](https://yimings.com.cn) · ORCID [0009-0004-6282-3755](https://orcid.org/0009-0004-6282-3755) · Project page: [yimings.com.cn/portfolio/2024-r-package-da4bci/](https://yimings.com.cn/portfolio/2024-r-package-da4bci/)
+## Authors and citation
+
+- [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · yiming.shen001@umb.edu
+- David Degras · david.degras@umb.edu
+
+Use the [software citation](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff) and record the exact commit used for an analysis.
+
+[Project page](https://yimings.com.cn/portfolio/2024-r-package-da4bci/) · [Changes](https://github.com/Yiming-S/DA4BCI/blob/main/NEWS.md) · [MIT license](https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md)

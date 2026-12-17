@@ -7,8 +7,8 @@
 domain_adaptation_ot(
   source_data,
   target_data,
-  eps = 0.05,
-  maxit = 500,
+  eps = NULL,
+  maxit = 1000,
   tol = 1e-07,
   cost = c("sqeuclidean", "euclidean")
 )
@@ -18,9 +18,12 @@ domain_adaptation_ot(
 
 \item{target_data}{A numeric matrix of size \eqn{m \times d} (target samples by features).}
 
-\item{eps}{Positive entropy regularization parameter (default \code{0.05}).}
+\item{eps}{Positive entropy regularization. The default \code{NULL} selects
+the larger of 5 percent of the median cost and 1/500 of the largest
+cost after subtracting column and then row minima. For all-zero costs
+the regularization has no effect and is set to 1.}
 
-\item{maxit}{Maximum Sinkhorn iterations (default \code{500}).}
+\item{maxit}{Maximum Sinkhorn iterations (default \code{1000}).}
 
 \item{tol}{Stopping tolerance on marginal feasibility (default \code{1e-7}).}
 
@@ -30,7 +33,7 @@ domain_adaptation_ot(
 A list containing:
 \describe{
 \item{\code{weighted_source_data}}{The barycentrically mapped source data \eqn{P X_t / (P \mathbf{1})}.}
-\item{\code{target_data}}{The original target data (possibly to be used downstream).}
+\item{\code{target_data}}{The original target data.}
 \item{\code{ot_plan}}{The OT coupling matrix \eqn{P \in \mathbb{R}^{n \times m}}.}
 \item{\code{cost}}{The transport cost matrix \eqn{C}.}
 \item{\code{epsilon}}{The regularization parameter actually used.}
@@ -53,20 +56,25 @@ subject to \eqn{P \mathbf{1}_m = r}, \eqn{\mathbf{1}_n^\top P = c^\top}, where
 \eqn{r = \mathbf{1}_n/n} and \eqn{c = \mathbf{1}_m/m}. The coupling is computed via
 the Sinkhorn–Knopp updates with kernel \eqn{K = \exp(-C/\epsilon)}. The barycentric
 map transports each source point to the convex combination of target points
-weighted by the corresponding row of \eqn{P}.
+weighted by the corresponding row of \eqn{P}. For large costs relative to
+\code{eps}, the algorithm subtracts row and column offsets before computing
+the kernel. With fixed marginals this leaves the transport objective
+unchanged up to an additive constant.
+
+Check \code{converged} and \code{residual} before using the mapped data.
+If the tolerance was missed, increase \code{maxit} or reconsider \code{eps}.
 }
 \examples{
-\dontrun{
 set.seed(123)
 src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 tgt <- matrix(rnorm(100, mean = 2), nrow = 20, ncol = 5)
 
-ot_result <- domain_adaptation_ot(src, tgt, eps = 0.05, maxit = 1000, tol = 1e-8)
+ot_result <- domain_adaptation_ot(src, tgt, eps = 1, maxit = 1000, tol = 1e-8)
+stopifnot(ot_result$converged)
 aligned_source <- ot_result$weighted_source_data
 aligned_target <- ot_result$target_data
 dim(aligned_source)  # 20 x 5
 dim(aligned_target)  # 20 x 5
-}
 
 }
 \references{

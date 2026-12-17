@@ -10,15 +10,18 @@
 #'
 #' @param source_data A numeric matrix of size \eqn{n \times d} (source samples by features).
 #' @param target_data A numeric matrix of size \eqn{m \times d} (target samples by features).
-#' @param eps  Positive entropy regularization parameter (default \code{0.05}).
-#' @param maxit Maximum Sinkhorn iterations (default \code{500}).
+#' @param eps Positive entropy regularization. The default \code{NULL} selects
+#'   the larger of 5 percent of the median cost and 1/500 of the largest
+#'   cost after subtracting column and then row minima. For all-zero costs
+#'   the regularization has no effect and is set to 1.
+#' @param maxit Maximum Sinkhorn iterations (default \code{1000}).
 #' @param tol  Stopping tolerance on marginal feasibility (default \code{1e-7}).
 #' @param cost Cost type: \code{"sqeuclidean"} (default) or \code{"euclidean"}.
 #'
 #' @return A list containing:
 #' \describe{
 #'   \item{\code{weighted_source_data}}{The barycentrically mapped source data \eqn{P X_t / (P \mathbf{1})}.}
-#'   \item{\code{target_data}}{The original target data (possibly to be used downstream).}
+#'   \item{\code{target_data}}{The original target data.}
 #'   \item{\code{ot_plan}}{The OT coupling matrix \eqn{P \in \mathbb{R}^{n \times m}}.}
 #'   \item{\code{cost}}{The transport cost matrix \eqn{C}.}
 #'   \item{\code{epsilon}}{The regularization parameter actually used.}
@@ -34,20 +37,25 @@
 #' \eqn{r = \mathbf{1}_n/n} and \eqn{c = \mathbf{1}_m/m}. The coupling is computed via
 #' the Sinkhorn–Knopp updates with kernel \eqn{K = \exp(-C/\epsilon)}. The barycentric
 #' map transports each source point to the convex combination of target points
-#' weighted by the corresponding row of \eqn{P}.
+#' weighted by the corresponding row of \eqn{P}. For large costs relative to
+#' \code{eps}, the algorithm subtracts row and column offsets before computing
+#' the kernel. With fixed marginals this leaves the transport objective
+#' unchanged up to an additive constant.
+#'
+#' Check \code{converged} and \code{residual} before using the mapped data.
+#' If the tolerance was missed, increase \code{maxit} or reconsider \code{eps}.
 #'
 #' @examples
-#' \dontrun{
 #' set.seed(123)
 #' src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 #' tgt <- matrix(rnorm(100, mean = 2), nrow = 20, ncol = 5)
 #'
-#' ot_result <- domain_adaptation_ot(src, tgt, eps = 0.05, maxit = 1000, tol = 1e-8)
+#' ot_result <- domain_adaptation_ot(src, tgt, eps = 1, maxit = 1000, tol = 1e-8)
+#' stopifnot(ot_result$converged)
 #' aligned_source <- ot_result$weighted_source_data
 #' aligned_target <- ot_result$target_data
 #' dim(aligned_source)  # 20 x 5
 #' dim(aligned_target)  # 20 x 5
-#' }
 #'
 #' @references
 #' Cuturi, M. (2013). Sinkhorn Distances: Lightspeed Computation of Optimal Transport.
@@ -58,7 +66,7 @@
 #' @export
 #####################################
 domain_adaptation_ot <- function(source_data, target_data,
-                                 eps = 0.05, maxit = 500, tol = 1e-7,
+                                 eps = NULL, maxit = 1000, tol = 1e-7,
                                  cost = c("sqeuclidean", "euclidean")) {
 
   cost <- match.arg(cost)
@@ -73,7 +81,11 @@ domain_adaptation_ot <- function(source_data, target_data,
   n <- nrow(Xs); m <- nrow(Xt)
   if (n == 0L || m == 0L)
     stop("source_data/target_data must have at least one row.")
-  if (!is.numeric(eps) || eps <= 0) stop("'eps' must be positive.")
+  if (!is.null(eps) && (!is.numeric(eps) || length(eps) != 1L ||
+                        !is.finite(eps) || eps <= 0)) stop("'eps' must be positive.")
+  if (length(maxit) != 1L || !is.finite(maxit) || maxit < 1 || maxit != floor(maxit))
+    stop("'maxit' must be a positive integer.")
+  if (length(tol) != 1L || !is.finite(tol) || tol <= 0) stop("'tol' must be positive.")
   maxit <- as.integer(maxit)
 
   # --- cost matrix C ---
@@ -89,7 +101,19 @@ domain_adaptation_ot <- function(source_data, target_data,
   c <- rep(1 / m, m)   # target marginal
 
   # Gibbs kernel K = exp(-C/eps) with a tiny floor to avoid zeros
-  K <- exp(-C / eps)
+  # Balanced OT is invariant to row/column offsets.
+  shifted <- C
+  if (any(!is.finite(C))) stop("OT requires finite costs.")
+  if (is.null(eps) || max(C) / eps > 500) {
+    shifted <- sweep(C, 2L, apply(C, 2L, min), "-")
+    shifted <- sweep(shifted, 1L, apply(shifted, 1L, min), "-")
+  }
+  if (is.null(eps)) {
+    eps <- max(0.05 * median(C), max(shifted) / 500)
+    if (eps == 0) eps <- 1
+    if (max(C) / eps <= 500) shifted <- C
+  }
+  K <- exp(-shifted / eps)
   tiny <- .Machine$double.xmin
   K[K < tiny] <- tiny
 
@@ -107,7 +131,7 @@ domain_adaptation_ot <- function(source_data, target_data,
     v  <- c / Ktu
 
     # Coupling (P = diag(u) K diag(v)) via elementwise outer product
-    P <- (u %o% v) * K
+    P <- sweep(u * K, 2L, v, "*")
 
     # L-infinity marginal residual
     residual <- max(max(abs(rowSums(P) - r)), max(abs(colSums(P) - c)))

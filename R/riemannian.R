@@ -3,16 +3,17 @@
 #' Riemannian-Distance-Based Alignment (RD)
 #'
 #' @description
-#' The \code{domain_adaptation_riemannian} function computes the Riemannian distance
-#' between two covariance matrices (\code{C_source} and \code{C_target}), then uses
-#' an SVD-based Procrustes-like alignment (via a rotation matrix) to map the source
-#' domain into the target domain. This approach is often applied in EEG or similar
-#' scenarios where covariance-based alignment helps reduce distribution mismatches.
+#' Computes the Riemannian distance between regularized source and target
+#' covariances, then rotates source features to align their principal axes
+#' with the target axes. The rotation preserves the source eigenvalues.
 #'
 #' @param source_data A numeric matrix representing the source domain, where rows
 #'   correspond to observations and columns to features.
 #' @param target_data A numeric matrix representing the target domain, with the
 #'   same number of columns as \code{source_data}.
+#' @param ridge Diagonal regularization added to each sample covariance.
+#' @param pinv_tol Singular values at or below this threshold are omitted when
+#'   computing a pseudoinverse if the regular inverse fails.
 #'
 #' @return A list containing:
 #' \describe{
@@ -21,25 +22,22 @@
 #'   \item{\code{target_data}}{The original target data (unmodified).}
 #'   \item{\code{rotation_matrix}}{A rotation matrix derived via SVD to align
 #'     \code{C_source} with \code{C_target}.}
-#'   \item{\code{cov_source_aligned}}{The covariance matrix of the source data after
-#'     alignment (approximating the target domain).}
+#'   \item{\code{cov_source_aligned}}{The rotated regularized source covariance
+#'     \eqn{R^\top C_s R}, where \eqn{R} is \code{rotation_matrix}. This equals
+#'     the covariance of \code{weighted_source_data} plus \eqn{\mathrm{ridge}\,I}.}
+#'   \item{\code{riemannian_distance}}{Distance between the regularized covariances.}
 #' }
 #'
 #' @details
 #' \enumerate{
 #'   \item \strong{Riemannian Distance} is computed as \eqn{\sqrt{\sum (\log(\lambda_i))^2}},
-#'     where \eqn{\lambda_i} are the eigenvalues of \eqn{C_s^{-1} C_t}. Note that this distance
-#'     is currently computed but not returned.
+#'     where \eqn{\lambda_i} are the eigenvalues of \eqn{C_s^{-1} C_t}.
 #'   \item \strong{Procrustes Alignment} uses singular value decomposition (SVD) to find
 #'     a rotation matrix that aligns the principal axes of \code{C_source} to
 #'     those of \code{C_target}.
 #' }
 #'
 #' @examples
-#' # Make sure the `domain_adaptation_riemannian` function is available,
-#' # e.g., library(DA4BCI) if it's in your DA4BCI package.
-#'
-#' # Set random seed
 #' set.seed(123)
 #' # Define parameters for generating source and target data
 #' n_s <- n_t <- 10  # number of samples
@@ -102,9 +100,14 @@ domain_adaptation_riemannian <- function(source_data,
   ## 4. Procrustes-like alignment (rotation)
   U_s <- svd(C_source)$u
   U_t <- svd(C_target)$u
-  R   <- U_s %*% t(U_t)
+  # Orient each axis by its largest loading so LAPACK sign choices cancel.
+  orient <- function(u) {
+    idx <- cbind(apply(abs(u), 2, which.max), seq_len(ncol(u)))
+    sweep(u, 2, sign(u[idx]), "*")
+  }
+  R <- orient(U_s) %*% t(orient(U_t))
 
-  C_source_aligned <- R %*% C_source %*% t(R)
+  C_source_aligned <- t(R) %*% C_source %*% R
 
 
   ## 5. Return list

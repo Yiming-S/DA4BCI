@@ -2,7 +2,7 @@
 % Please edit documentation in R/spd_geometry.R
 \name{compute_geodesic}
 \alias{compute_geodesic}
-\title{Geodesic Distance Between Column Subspaces (Grassmann)}
+\title{Geodesic Distance Between Feature Subspaces (Grassmann)}
 \usage{
 compute_geodesic(source, target, d = NULL)
 }
@@ -17,12 +17,14 @@ compute_geodesic(source, target, d = NULL)
 Nonnegative scalar geodesic distance.
 }
 \description{
-\code{compute_geodesic} orthonormalizes column spaces via QR and returns the
-Grassmann geodesic distance from principal angles.
+\code{compute_geodesic} compares the leading right singular vectors of
+the centered source and target matrices using principal angles.
 }
 \details{
-Columns are centered before QR. Principal angles come from SVD of \eqn{U^\top V};
-distance is the \eqn{\ell_2} norm of angles.
+The two domains can have different sample sizes. Principal angles come
+from the SVD of \eqn{U^\top V}. The distance is the Euclidean norm of
+the angles. If both centered matrices have full column rank, choose
+\code{d} smaller than the feature count to compare proper subspaces.
 }
 \examples{
 \dontrun{

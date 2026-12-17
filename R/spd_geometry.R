@@ -106,7 +106,7 @@ LW_covariance <- function(x) {
   b2 <- min(bbar2, d2)
 
   # Compute the Ledoit-Wolf shrinkage covariance matrix
-  rho <- b2 / d2
+  rho <- if (d2 > 0) b2 / d2 else 0
   S <- (1-rho) * S
   diag(S) <- diag(S) + rho * m
   return(S)
@@ -121,11 +121,15 @@ LW_covariance <- function(x) {
 #' symmetric eigendecomposition.
 #'
 #' @param A Numeric symmetric positive definite matrix (p × p).
-#' @param pow Numeric exponent (e.g., 1, 0, -1, ±1/2, etc.).
+#' @param pow Numeric exponent, such as 1, 0, -1 or 0.5.
+#' @param eig_eps Lower bound for eigenvalues in the spectral calculation.
+#' @param ridge_eps Initial diagonal regularization for eigendecomposition.
+#' @param max_retry Maximum number of eigendecomposition attempts.
+#' @param verbose If \code{TRUE}, report numerical fallback steps.
 #'
 #' @details
-#' Uses eigenvalues clamped below by \code{1e-8} to guard numerical issues; handles
-#' common shortcuts for \code{pow} in \{1, 0, -1\}.
+#' The spectral calculation floors eigenvalues at \code{eig_eps}.
+#' Powers 1, 0 and -1 use shortcuts when available.
 #'
 #' @return Numeric (p × p) matrix \eqn{A^{\mathrm{pow}}}.
 #'
@@ -393,19 +397,21 @@ align_riemannian_transport <- function(cov_S, cov_T) {
 
 
 
-#' Geodesic Distance Between Column Subspaces (Grassmann)
+#' Geodesic Distance Between Feature Subspaces (Grassmann)
 #'
 #' @description
-#' \code{compute_geodesic} orthonormalizes column spaces via QR and returns the
-#' Grassmann geodesic distance from principal angles.
+#' \code{compute_geodesic} compares the leading right singular vectors of
+#' the centered source and target matrices using principal angles.
 #'
 #' @param source Numeric matrix (n_s × p).
 #' @param target Numeric matrix (n_t × p) with the same number of columns.
 #' @param d Optional integer \eqn{\le p}: subspace dimension; default uses minimal rank.
 #'
 #' @details
-#' Columns are centered before QR. Principal angles come from SVD of \eqn{U^\top V};
-#' distance is the \eqn{\ell_2} norm of angles.
+#' The two domains can have different sample sizes. Principal angles come
+#' from the SVD of \eqn{U^\top V}. The distance is the Euclidean norm of
+#' the angles. If both centered matrices have full column rank, choose
+#' \code{d} smaller than the feature count to compare proper subspaces.
 #'
 #' @return Nonnegative scalar geodesic distance.
 #'
@@ -429,6 +435,8 @@ compute_geodesic <- function(source, target, d = NULL) {
     d_source <- qr(scale(source, center = TRUE, scale = FALSE))$rank
     d_target <- qr(scale(target, center = TRUE, scale = FALSE))$rank
     d        <- min(d_source, d_target)
+    # Full-rank centered data span the entire feature space in both domains.
+    if (d == p || d == 0L) return(0)
   } else {
     d <- as.integer(d)
     if (d < 1L || d > p)
@@ -448,24 +456,12 @@ compute_geodesic <- function(source, target, d = NULL) {
   U <- orthonorm_basis(source, d)
   V <- orthonorm_basis(target, d)
 
-  # Principal angles
-  svd_uv <- svd(crossprod(U, V), nu = 0, nv = 0)       # SVD of UᵀV
-  cos_t  <- pmin(pmax(svd_uv$d, -1), 1)               # clamp to valid range
-  theta  <- acos(cos_t)
+  # Compute sines from residuals. acos alone loses precision near zero.
+  uv <- crossprod(U, V)
+  angles <- svd(uv, nu = 0)
+  residual <- (V - U %*% uv) %*% angles$v
+  theta <- atan2(sqrt(colSums(residual^2)), angles$d)
 
   # Geodesic distance
   sqrt(sum(theta^2))
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

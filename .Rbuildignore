@@ -1,3 +1,12 @@
 ^DA4BCI\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
+^\.github$
+^\.claude$
+^CITATION\.cff$
+^ALGORITHM_SELECTION_GUIDE\.md$
+^DA4BCI\.png$
+^docs$
+^_pkgdown\.yml$
+^data/MNE-eegbci-data$
+^tests/pic$

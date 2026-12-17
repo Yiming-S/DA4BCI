@@ -8,15 +8,15 @@
 domain_adaptation(source_data, target_data, method = "sa", control = list())
 }
 \arguments{
-\item{source_data}{A numeric matrix (or data frame) representing the source domain, with
+\item{source_data}{A numeric matrix or data frame representing the source domain, with
 rows as observations and columns as features.}
 
-\item{target_data}{A numeric matrix (or data frame) representing the target domain, with
+\item{target_data}{A numeric matrix or data frame representing the target domain, with
 the same number of columns as \code{source_data}.}
 
 \item{method}{A character string specifying the chosen domain adaptation method. Valid
 choices are \code{"tca"}, \code{"sa"}, \code{"mida"}, \code{"rd"}, \code{"coral"},
-\code{"gfk"}, \code{"art"}, \code{"pt"}, or \code{"m3d"}. Defaults to \code{"sa"}.}
+\code{"gfk"}, \code{"art"}, \code{"pt"}, \code{"ot"}, or \code{"m3d"}. Defaults to \code{"sa"}.}
 
 \item{control}{A named list of additional parameters passed to the selected method. For example:
 \itemize{
@@ -28,6 +28,7 @@ choices are \code{"tca"}, \code{"sa"}, \code{"mida"}, \code{"rd"}, \code{"coral"
 \item \code{gfk}: \code{dim_subspace}
 \item \code{art}: (none; two-argument ART routine)
 \item \code{pt}:  (none; two-argument PT routine)
+\item \code{ot}: \code{eps}, \code{maxit}, \code{tol}, \code{cost}
 \item \code{m3d}: \code{source_labels}, \code{stage1}, \code{stage2},
 \code{l_iter}, \code{lambda_ridge}, \code{eta_kernel},
 \code{label_offset}, \code{expl_var}, \code{max_dim}
@@ -40,6 +41,8 @@ A list whose structure depends on the selected \code{method}. Typically, it incl
 \item{\code{target_data}}{A transformed version of the target data (if relevant).}
 \item{\code{rotation_matrix}}{(RD only) The rotation used to align covariances.}
 \item{\code{transformation_matrix}}{(ART/PT) The linear map applied to the source data.}
+\item{\code{converged}, \code{residual}}{(OT) Whether the transport plan
+met the marginal tolerance and the final maximum absolute marginal error.}
 }
 }
 \description{
@@ -47,8 +50,8 @@ Provides a single entry point to apply one of several domain adaptation techniqu
 particularly in EEG-based scenarios. Users can choose among TCA (Transfer Component
 Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
-ART (Aligned Riemannian Transport), PT (Parallel Transport), or M3D (Manifold-based
-multi-step Domain adaptation with Dynamic distribution).
+ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
+or M3D (Manifold-based Multi-step Domain Adaptation).
 The method-specific parameters are passed via the \code{control} list.
 }
 \details{
@@ -60,8 +63,8 @@ to one of several domain adaptation routines:
 data onto a latent space to reduce distribution mismatch.}
 \item{\strong{SA}}{Subspace Alignment: learns a linear alignment between
 source and target principal components.}
-\item{\strong{MIDA}}{Maximum (or Minimum) Independence Domain Adaptation:
-adjusts feature representations to control domain dependence.}
+\item{\strong{MIDA}}{Use \code{control = list(max = FALSE)} to penalize
+dependence on domain labels. The default emphasizes domain dependence.}
 \item{\strong{RD}}{Riemannian Distance alignment using covariance rotation.}
 \item{\strong{CORAL}}{Correlation Alignment: matches second-order statistics
 (covariance) via whitening and re-coloring.}
@@ -69,8 +72,10 @@ adjusts feature representations to control domain dependence.}
 target subspaces along the Grassmann manifold.}
 \item{\strong{ART}}{Aligned Riemannian Transport: aligns covariances by
 whitening at the source and coloring with the target SPD geometry.}
-\item{\strong{PT}}{Parallel Transport: exact Riemannian alignment via the
-map \eqn{E=(C_T C_S^{-1})^{1/2}}}
+\item{\strong{PT}}{Parallel Transport aligns the shrinkage covariance
+estimates via the map \eqn{E=(C_T C_S^{-1})^{1/2}}.}
+\item{\strong{OT}}{Optimal Transport maps source samples toward the target
+using an entropy-regularized transport plan.}
 \item{\strong{M3D}}{Manifold-based multi-step Domain adaptation with Dynamic
 distribution: two-stage alignment followed by iterative kernel refinement.}
 }
@@ -120,7 +125,7 @@ Farahani, A., Voghoei, S., Rasheed, K., & Arabnia, H. R. (2021).
 Information Engineering} (pp. 877–894).
 
 Zanini, P., Congedo, M., Jutten, C., Said, S., & Berthoumieu, Y. (2017)
-\emph{Transfer learning: A Riemannian geometry framework with applications to brain–computer interfaces.}.
+\emph{Transfer learning: A Riemannian geometry framework with applications to brain–computer interfaces.}
 IEEE Transactions on Biomedical Engineering, 65(5), 1107-1116.
 }
 \seealso{

@@ -12,7 +12,7 @@ distanceSummary(
   format = c("list", "table"),
   pad_folds = 5,
   pad_ridge = 0.001,
-  pad_seed = NULL
+  pad_seed = 0
 )
 }
 \arguments{
@@ -22,11 +22,14 @@ distanceSummary(
 
 \item{sigma}{Optional bandwidth for MMD; default \code{sigma_med(source, target)}.}
 
-\item{include}{Character vector of metrics to include.}
+\item{include}{Metric names to return. \code{"MMD2"} reports the squared
+discrepancy and \code{"MMD"} its square root. Use
+\code{\link{compute_distance_matrix}} for pairwise Euclidean distances.}
 
 \item{format}{\code{"list"} or \code{"table"}.}
 
-\item{pad_folds, pad_ridge, pad_seed}{Controls for \code{\link{proxy_a_distance}}.}
+\item{pad_folds, pad_ridge, pad_seed}{Controls for \code{\link{proxy_a_distance}}.
+The default seed fixes the splits. Set \code{pad_seed = NULL} to randomize.}
 }
 \value{
 Named list or data frame with metric values; when \code{format="table"},

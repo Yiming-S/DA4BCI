@@ -36,7 +36,7 @@
 #' @references
 #' Zanini, P., Congedo, M., Jutten, C., Said, S., & Berthoumieu, Y. (2017)
 #' \emph{Transfer learning: A Riemannian geometry framework with applications to
-#' }brain–computer interfaces.*. IEEE Transactions on Biomedical Engineering, 65(5), 1107-1116.
+#' brain–computer interfaces.} IEEE Transactions on Biomedical Engineering, 65(5), 1107-1116.
 #'
 #' @examples
 #' \dontrun{

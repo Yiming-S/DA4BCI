@@ -1,3 +1,22 @@
+# Identical seeded Fisher-Yates draws in R and Python. Park-Miller products
+# stay below 2^53. A fixed seed leaves the caller's random stream untouched.
+.sample_rows <- function(n, size, seed) {
+  if (is.null(seed)) return(sample.int(n, size))
+  if (!is.finite(seed) || seed != trunc(seed)) stop("Use an integer seed.")
+  state <- (as.double(seed) %% 2147483646) + 1
+  idx <- seq_len(n)
+  for (step in seq_len(size + 4L)) {
+    state <- (48271 * state) %% 2147483647
+    if (step <= 4L) next
+    i <- step - 4L
+    j <- i + floor((state / 2147483647) * (n - i + 1))
+    tmp <- idx[i]
+    idx[i] <- idx[j]
+    idx[j] <- tmp
+  }
+  idx[seq_len(size)]
+}
+
 
 #  kernels_metrics.R
 #
@@ -70,7 +89,8 @@ rbf_kernel <- function(x, y, sigma,
 #' @param Y Numeric matrix (n_2 × p) with the same number of columns as \code{X}.
 #' @param m Integer: maximum number of rows used. If total rows exceed \code{m},
 #'   a uniform without-replacement subsample is taken. Default \code{400}.
-#' @param seed Optional integer seed for reproducibility.
+#' @param seed Integer seed for reproducible subsampling. The default is
+#'   \code{0}. Use \code{NULL} for a random subsample.
 #'
 #' @details
 #' If the combined sample size is \eqn{\le 2}, returns \code{NA_real_} with a warning.
@@ -93,11 +113,7 @@ rbf_kernel <- function(x, y, sigma,
 #' @export
 #'
 sigma_med <- function(X, Y, m = 400, seed = 0) {
-  # Reproducible by default: with seed = NULL the subsampling for n1 + n2 > m
-  # changed the RBF bandwidth (and every MMD / Energy / KMM value built on it)
-  # run-to-run and across machines. Defaulting to seed = 0 fixes the subsample.
-  stopifnot(ncol(X) == ncol(Y))
-  if (!is.null(seed)) set.seed(seed)
+  stopifnot(ncol(X) == ncol(Y), is.finite(m), m >= 2, m == trunc(m))
 
   # Combine domains
   XY <- rbind(X, Y)
@@ -111,7 +127,7 @@ sigma_med <- function(X, Y, m = 400, seed = 0) {
 
   # Sub‑sample if necessary
   if (N > m) {
-    idx <- sample.int(N, size = m, replace = FALSE)
+    idx <- .sample_rows(N, m, seed)
     XY  <- XY[idx, , drop = FALSE]
   }
 
@@ -134,11 +150,12 @@ sigma_med <- function(X, Y, m = 400, seed = 0) {
 #'
 #' @param source Numeric matrix (n_s × p).
 #' @param target Numeric matrix (n_t × p) with the same number of columns.
-#' @param eps Numeric tolerance to clamp tiny negative squared distances to zero.
+#' @param eps Retained for compatibility with earlier calls. All negative
+#'   squared distances caused by floating-point roundoff are clamped to zero.
 #'
 #' @details
 #' Uses the identity \eqn{\|x-y\|^2 = \|x\|^2+\|y\|^2-2x^\top y}. Squared distances
-#' in \((-{\tt eps},0)\) are set to 0; values below \(-{\tt eps}\) are flagged \code{NA}.
+#' below zero are clamped to zero before taking the square root.
 #'
 #' @return Numeric matrix (n_s × n_t) of Euclidean distances.
 #'
@@ -157,10 +174,9 @@ compute_distance_matrix <- function(source, target, eps = 1e-12) {
 
   d2 <- outer(source_norms, target_norms, "+") - 2 * cross_term  # squared distances
 
-  # Precision safeguard
-  d2[d2 > -eps & d2 < 0] <- 0                   # clamp tiny negatives to zero
-  d2[d2 < -eps]         <- NA_real_            # flag unexpected large negatives
-
+  # Clamp cancellation errors and set exact self-distances.
+  d2 <- pmax(d2, 0)
+  if (identical(source, target)) diag(d2) <- 0
   sqrt(d2)
 }
 
@@ -280,12 +296,14 @@ compute_wasserstein <- function(source, target) {
 
   n_s <- nrow(source)
   n_t <- nrow(target)
-  p <- rep(1 / n_s, n_s)
-  q <- rep(1 / n_t, n_t)
-
+  if (!n_s || !n_t) stop("Wasserstein distance requires two nonempty samples.")
+  # Integer supplies avoid rounding fractional masses in revsimplex.
+  # Both totals equal n_s * n_t. Normalize the optimal cost only once.
+  p <- rep(n_t, n_s)
+  q <- rep(n_s, n_t)
   cost_matrix <- compute_distance_matrix(source, target)
   plan <- transport::transport(p, q, cost_matrix, method = "revsimplex")
-  sum(plan$mass * cost_matrix[cbind(plan$from, plan$to)])
+  sum(plan$mass * cost_matrix[cbind(plan$from, plan$to)]) / sum(p)
 }
 
 
@@ -371,27 +389,10 @@ compute_mahalanobis <- function(source, target,
   eig <- eigen(S, symmetric = TRUE)
   eps <- .Machine$double.eps^0.5
   eig$values[eig$values < eps] <- eps
-  SInv <- eig$vectors %*% (diag(1 / eig$values)) %*% t(eig$vectors)
+  SInv <- eig$vectors %*% (diag(1 / eig$values, p, p)) %*% t(eig$vectors)
 
   # Mahalanobis between domain means
   d <- mux - muy
   d2 <- as.numeric(t(d) %*% SInv %*% d)
   if (isTRUE(squared)) d2 else sqrt(d2)
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

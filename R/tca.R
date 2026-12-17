@@ -6,15 +6,16 @@
 #'
 #' @param source_data A numeric matrix (observations by rows, features by columns)
 #'   representing the source domain.
-#' @param target_data A numeric matrix of the same shape for the target domain.
+#' @param target_data A target matrix with the same feature columns as the source.
 #' @param k An integer specifying the number of latent components. Default = 10.
 #' @param sigma A numeric value for the RBF kernel bandwidth. Default = 1.
-#' @param mu A numeric regularization term. Default = 1.
+#' @param mu A positive regularization term. Default = 1.
 #'
 #' @return A list containing:
 #' \describe{
 #'   \item{weighted_source_data}{Transformed source data in TCA subspace.}
 #'   \item{target_data}{Transformed target data in TCA subspace.}
+#'   \item{eigenvalue}{Projection coefficients normalized in the centered kernel metric.}
 #' }
 #'
 #' @examples
@@ -33,59 +34,52 @@ domain_adaptation_tca <- function(source_data, target_data,
                                   sigma = 1,
                                   mu = 1) {
 
-  # Compute initial MMD
-  # initial_mmd <- compute_mmd(source_data, target_data, sigma)
-  # cat("Initial MMD:", initial_mmd, "\n")
-
-  # Combine source and target data
+  if (!is.finite(mu) || mu <= 0) stop("mu must be positive")
+  ns <- nrow(source_data)
   X <- rbind(source_data, target_data)
+  K <- rbf_kernel(X, X, sigma)
+  diag(K) <- 1
+  a <- rowMeans(K[, seq_len(ns), drop = FALSE]) -
+       rowMeans(K[, -seq_len(ns), drop = FALSE])
 
-  # Compute the kernel matrix using RBF kernel
-  nrmX <- rowSums(X^2)
-  K <- exp( (-0.5/sigma^2) * (outer(nrmX, nrmX, "+") - 2 * tcrossprod(X)) )
-
-
-  # Construct the L matrix
-  n_s <- nrow(source_data)
-  n_t <- nrow(target_data)
-
-  n <- n_s + n_t
-  # Solve the generalized eigenvalue problem
-  KHK <- tcrossprod(K - rowMeans(K))
-
-  a <- rowMeans(K[,1:n_s]) - rowMeans(K[,-(1:n_s)])
-  cst <- mu * (mu + sum(a^2))
-
-  B <- KHK
-  invAB <- B / mu - (a / cst) %*% crossprod(a, B)
-  W <- RSpectra::eigs(invAB, k)$vectors
-  if (is.complex(W)) W <- Re(W)
-
-  # For testing inversion formula
-  # A <- diag(mu, n) + tcrossprod(a)
-  # invAB <- solve(A, B)
-  # test <- A %*% invAB - B
-  # range(test)
-
-  # Rescale solutions to have norm 1 in metric B
-  nrm <- colSums(W * (B %*% W))
-  if (any(nrm <= 0)) {
-    W <- W[, nrm > 0]
-    nrm <- nrm[nrm > 0]
+  # For A = mu I + a a', apply sqrt(mu) A^(-1/2) as a rank-one update.
+  # Solving the symmetric problem for A^(-1/2) K H K A^(-1/2)
+  # preserves the generalized eigenvectors after back-transformation.
+  size <- sum(a^2)
+  whiten <- function(V) {
+    if (size == 0) return(V)
+    V - ((1 - sqrt(mu / (mu + size))) / size) * (a %*% crossprod(a, V))
   }
-  W <- sweep(W, 2, sqrt(nrm), "/")
-
-  # Project the data
+  C <- whiten(K - rowMeans(K))
+  W <- whiten(.leading_vectors(tcrossprod(C), k))
   Z <- K %*% W
+  norms <- sqrt(colSums(scale(Z, center = TRUE, scale = FALSE)^2))
+  valid <- norms > max(norms) * sqrt(.Machine$double.eps * nrow(X))
+  if (!any(valid)) stop("TCA requires a nonconstant kernel")
+  W <- sweep(W[, valid, drop = FALSE], 2L, norms[valid], "/")
+  W <- .orient_columns(W)
+  Z <- K %*% W
+  list(weighted_source_data = Z[seq_len(ns), , drop = FALSE],
+       target_data = Z[-seq_len(ns), , drop = FALSE], eigenvalue = W)
+}
 
-  # Split the projected data back into source and target
-  weighted_source_data <- Z[1:n_s, ]
-  projected_target_data <- Z[-(1:n_s), ]
+# Select the largest algebraic eigenvalues, including for indefinite MIDA.
+.leading_vectors <- function(M, k) {
+  if (!is.finite(k) || k < 1 || k != floor(k)) stop("k must be a positive integer")
+  n <- nrow(M)
+  k <- min(k, n)
+  if (n > 512 && k < n / 2) {
+    eig <- RSpectra::eigs_sym(M, k, which = "LA",
+                              opts = list(initvec = sin(seq_len(n)), tol = 1e-12))
+    if (ncol(eig$vectors) == k) {
+      return(eig$vectors[, order(eig$values, decreasing = TRUE), drop = FALSE])
+    }
+  }
+  eigen(M, symmetric = TRUE)$vectors[, seq_len(k), drop = FALSE]
+}
 
-  # final_mmd <- compute_mmd(weighted_source_data, projected_target_data, sigma)
-  # cat("Final MMD:", final_mmd, "\n")
-
-  return(list(weighted_source_data = weighted_source_data,
-              target_data = projected_target_data,
-              eigenvalue = W))
+# Fix the sign ambiguity of each real vector using its largest loading.
+.orient_columns <- function(V) {
+  pivots <- cbind(apply(abs(V), 2L, which.max), seq_len(ncol(V)))
+  sweep(V, 2L, ifelse(V[pivots] < 0, -1, 1), "*")
 }

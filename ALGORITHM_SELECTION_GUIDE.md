@@ -7,9 +7,22 @@ by paper chronology.
 
 ## Start with the shift you expect
 
+Start with two numeric matrices with observations in rows and the same features
+in the same column order. Compare with an unadapted baseline on held-out
+labels. Only use target features available at the time of adaptation.
+
+CORAL targets covariance. A shift in the mean alone requires a separate
+centering step or a method that also adjusts the mean. For MIDA, set
+`control = list(max = FALSE)` in R or `control={"max": False}` in Python
+to penalize domain dependence. The default preserves the historical mode
+that emphasizes dependence. For kernel methods, set the bandwidth explicitly
+when comparing results.
+
+
 | Shift pattern | Typical signs | Good first choices | Escalate to |
 | --- | --- | --- | --- |
-| Mean or covariance shift | Source and target look similar, but one domain is offset or has a different spread | `CORAL`, `SA` | `RD`, `PT`, `ART` |
+| Mean shift | The feature means differ across sessions | Compare centering with `PT` or `ART` | Check whether centering removes class information |
+| Covariance shift | The feature spread or correlations differ | `CORAL`, `SA` | `RD`, `PT`, `ART` |
 | Subspace shift | Principal directions differ across sessions or subjects | `SA`, `TCA` | `GFK`, `MIDA` |
 | Nonlinear sample-geometry shift | Clusters bend, split, or move in ways that linear transforms do not capture well | `OT` | `MIDA`, `TCA` |
 | Mixed shift with class structure | Both marginal and class-conditional alignment matter | `TCA`, `PT`, `ART` | `M3D` |
@@ -128,6 +141,9 @@ the main methods in `domain_adaptation()`.
 ```r
 library(DA4BCI)
 
+set.seed(1)
+source_data <- matrix(rnorm(200), 40, 5)
+target_data <- matrix(rnorm(150, sd = 2), 30, 5)
 res <- domain_adaptation(
   source_data,
   target_data,
@@ -135,11 +151,8 @@ res <- domain_adaptation(
   control = list(lambda = 1e-5)
 )
 
-distanceSummary(
-  res$weighted_source_data,
-  res$target_data,
-  format = "table"
-)
+gap <- function(x) norm(cov(x) - cov(target_data), "F")
+c(before = gap(source_data), after = gap(res$weighted_source_data))
 ```
 
 If you want a conservative comparison set, use `SA`, `CORAL`, `PT`, and `OT`
