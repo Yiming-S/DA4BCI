@@ -34,7 +34,8 @@
 #'     where \eqn{\lambda_i} are the eigenvalues of \eqn{C_s^{-1} C_t}.
 #'   \item \strong{Procrustes Alignment} uses singular value decomposition (SVD) to find
 #'     a rotation matrix that aligns the principal axes of \code{C_source} to
-#'     those of \code{C_target}.
+#'     those of \code{C_target}. Each source axis keeps the sign that is
+#'     nearer to its target axis.
 #' }
 #'
 #' @references
@@ -79,12 +80,11 @@ domain_adaptation_riemannian <- function(source_data,
   ## 4. Procrustes-like alignment (rotation)
   U_s <- svd(C_source)$u
   U_t <- svd(C_target)$u
-  # Orient each axis by its largest loading so LAPACK sign choices cancel.
-  orient <- function(u) {
-    idx <- cbind(apply(abs(u), 2, which.max), seq_len(ncol(u)))
-    sweep(u, 2, sign(u[idx]), "*")
-  }
-  R <- orient(U_s) %*% t(orient(U_t))
+  # Eigenvectors have arbitrary signs. Pair each source axis with the nearer
+  # direction of its target axis. Orienting the domains separately can
+  # reflect an axis after a small change in the data.
+  signs <- ifelse(colSums(U_s * U_t) < 0, -1, 1)
+  R <- sweep(U_s, 2, signs, "*") %*% t(U_t)
 
   C_source_aligned <- t(R) %*% C_source %*% R
 

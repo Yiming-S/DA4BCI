@@ -7,6 +7,10 @@
 #' it using the target covariance matrix. This unsupervised procedure helps reduce
 #' domain shifts by matching second-order statistics (covariances) of the two datasets.
 #'
+#' @details
+#' Source rows are multiplied by \eqn{C_s^{-1/2} C_t^{1/2}}, where both roots
+#' are symmetric. The map is the identity when the two covariances agree.
+#'
 #' @param source_data A numeric matrix representing the source domain, where rows
 #'   correspond to observations and columns to features.
 #' @param target_data A numeric matrix representing the target domain, with the
@@ -46,24 +50,21 @@ domain_adaptation_coral <- function(source_data, target_data, lambda = 1e-5) {
   cov_source <- regularize_cov(cov_source, lambda)
   cov_target <- regularize_cov(cov_target, lambda)
 
-  # Whiten source data. Right-multiplying by M requires cov(Xs %*% M) =
-  # t(M) cov_s M = I, i.e. M t(M) = solve(cov_s). R's chol() returns the UPPER
-  # factor U with t(U) U = solve(cov_s); the whitener is the LOWER factor
-  # t(U) = L (L t(L) = solve(cov_s)), NOT U. Using U left the source unwhitened
-  # (aligned covariance off by a large factor).
-  chol_decomp_s <- tryCatch(
-    t(chol(solve(cov_source))),
-    error = function(e) t(chol(MASS::ginv(cov_source)))
-  )
+  spd_power <- function(C, power) {
+    # Invert only directions above roundoff, as a pseudoinverse does.
+    e <- eigen(C, symmetric = TRUE)
+    keep <- e$values > ncol(C) * .Machine$double.eps * max(e$values)
+    V <- e$vectors[, keep, drop = FALSE]
+    out <- V %*% (e$values[keep]^power * t(V))
+    dimnames(out) <- dimnames(C)
+    out
+  }
 
-  # Recolor the whitened source with the target covariance. chol() (upper) U_t
-  # satisfies t(U_t) U_t = cov_target, so cov(Z %*% U_t) = U_t (used as recolor).
-  chol_decomp_t <- tryCatch(
-    chol(cov_target),
-    error = function(e) chol(MASS::ginv(cov_target))
-  )
-
-  source_data_aligned <- source_data %*% chol_decomp_s %*% chol_decomp_t
+  # Any whitening factor matches the covariances, including factors that
+  # rotate the classes. The symmetric roots of Sun et al. (2016) leave the
+  # source unchanged when the domains agree and ignore the column order.
+  M <- spd_power(cov_source, -0.5) %*% spd_power(cov_target, 0.5)
+  source_data_aligned <- source_data %*% M
 
   list(
     weighted_source_data = source_data_aligned,
