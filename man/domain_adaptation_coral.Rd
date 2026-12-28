@@ -32,6 +32,10 @@ source and target data by first "whitening" the source data, then "re-coloring"
 it using the target covariance matrix. This unsupervised procedure helps reduce
 domain shifts by matching second-order statistics (covariances) of the two datasets.
 }
+\details{
+Source rows are multiplied by \eqn{C_s^{-1/2} C_t^{1/2}}, where both roots
+are symmetric. The map is the identity when the two covariances agree.
+}
 \examples{
 set.seed(123)
 src <- matrix(rnorm(120), 24, 5)

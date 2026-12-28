@@ -91,3 +91,33 @@ test_that("RD reference values for cross-language validation", {
   expect_true(is.finite(res$riemannian_distance))
   expect_equal(dim(res$weighted_source_data), c(10, 5))
 })
+
+test_that("RD gives a small rotation after a small change", {
+  set.seed(1)
+  z <- scale(matrix(rnorm(400), 200, 2), scale = FALSE)
+  z <- sweep(z %*% solve(chol(cov(z))), 2, c(3, 1), "*")
+  turn <- function(degrees) {
+    a <- degrees * pi / 180
+    rbind(c(cos(a), sin(a)), c(-sin(a), cos(a)))
+  }
+  # The leading axes sit on either side of the -45 degree diagonal,
+  # so the entry with the largest magnitude differs between domains.
+  fit <- domain_adaptation_riemannian(z %*% turn(-44), z %*% turn(-46))
+  expect_equal(fit$rotation_matrix, turn(-2), tolerance = 1e-10)
+})
+
+test_that("RD pairs principal axes without reflecting them", {
+  set.seed(2)
+  for (i in seq_len(20)) {
+    src <- matrix(rnorm(300), 60, 5) %*% matrix(rnorm(25), 5, 5)
+    tgt <- matrix(rnorm(300), 60, 5) %*% matrix(rnorm(25), 5, 5)
+    rotation <- domain_adaptation_riemannian(src, tgt)$rotation_matrix
+    axes <- eigen(cov(src), symmetric = TRUE)$vectors
+    target_axes <- eigen(cov(tgt), symmetric = TRUE)$vectors
+    # Each source axis and its image under the rotation form an acute angle.
+    expect_gt(min(colSums(axes * (t(rotation) %*% axes))), -1e-10)
+    # The rotation still carries source eigenvectors to those of the target.
+    expect_equal(abs(t(target_axes) %*% t(rotation) %*% axes), diag(5),
+                 tolerance = 1e-7)
+  }
+})

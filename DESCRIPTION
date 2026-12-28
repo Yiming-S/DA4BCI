@@ -22,7 +22,6 @@ Depends:
     R (>= 4.4.0)
 Imports:
     ggplot2,
-    MASS,
     quadprog,
     RSpectra,
     Rtsne,

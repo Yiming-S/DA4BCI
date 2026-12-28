@@ -12,8 +12,8 @@ Train on S001R04. Adapt separately to each target run. Counts show correct predi
 
 | Target | No adaptation | CORAL | SA, k = 3 | PT |
 | --- | ---: | ---: | ---: | ---: |
-| S001R08, same participant | 7/15 | 7/15 | 9/15 | 9/15 |
-| S002R04, different participant | 7/15 | 8/15 | 2/15 | 8/15 |
+| S001R08, same participant | 7/15 | 8/15 | 9/15 | 9/15 |
+| S002R04, different participant | 7/15 | 9/15 | 2/15 | 8/15 |
 
 The example uses the entire unlabeled target run during adaptation. For each method, train a separate linear discriminant classifier on the returned source matrix and the source labels. Predict on the paired target matrix. Target labels enter only when scoring predictions. This offline design assumes all target trials are available together.
 

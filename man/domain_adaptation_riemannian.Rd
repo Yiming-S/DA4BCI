@@ -48,7 +48,8 @@ with the target axes. The rotation preserves the source eigenvalues.
 where \eqn{\lambda_i} are the eigenvalues of \eqn{C_s^{-1} C_t}.
 \item \strong{Procrustes Alignment} uses singular value decomposition (SVD) to find
 a rotation matrix that aligns the principal axes of \code{C_source} to
-those of \code{C_target}.
+those of \code{C_target}. Each source axis keeps the sign that is
+nearer to its target axis.
 }
 }
 \examples{

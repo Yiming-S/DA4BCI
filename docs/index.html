@@ -47,21 +47,25 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><div class="section level1">
+  <main id="main" class="col-md-9"><p>If you used version 0.2.0 of the R package, cite the archived release.</p>
+<blockquote>
+<p>Shen, Y., &amp; Degras, D. (2026). <em>DA4BCI</em> (v0.2.0) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25343488" class="external-link">https://doi.org/10.5281/zenodo.25343488</a></p>
+</blockquote>
+<div class="section level1">
 <div class="page-header"><h1 id="da4bci">DA4BCI<a class="anchor" aria-label="anchor" href="#da4bci"></a>
 </h1></div>
 <p>Version 0.2.0</p>
-<p><a href="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="Tests"></a> <a href="#installation"><img src="https://img.shields.io/badge/R-4.4.0%2B-2557a7" alt="R version"></a> <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-13795b" alt="MIT license"></a> <a href="https://yiming-s.github.io/DA4BCI/reference/"><img src="https://img.shields.io/badge/docs-R_reference-325570" alt="Documentation"></a> <a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link"><img src="https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76" alt="Compare R and Python"></a></p>
+<p><a href="https://doi.org/10.5281/zenodo.25343487" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25343487.svg" alt="Zenodo DOI"></a> <a href="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="Tests"></a> <a href="#installation"><img src="https://img.shields.io/badge/R-4.4.0%2B-2557a7" alt="R version"></a> <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-13795b" alt="MIT license"></a> <a href="https://yiming-s.github.io/DA4BCI/reference/"><img src="https://img.shields.io/badge/docs-R_reference-325570" alt="Documentation"></a> <a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link"><img src="https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76" alt="Compare R and Python"></a></p>
 <p>EEG features can shift across recording sessions or participants. <strong>DA4BCI lets you compare 10 domain adaptation methods in R and measure how the distributions change.</strong></p>
 <p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://github.com/Yiming-S/DA4BCI-Python" class="external-link">Python version</a> · <a href="#authors-and-citation">Citation</a></p>
 <div class="float">
-<img src="reference/figures/da4bci-cover.svg" alt="CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876."><div class="figcaption">CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876.</div>
+<img src="reference/figures/da4bci-cover.svg" alt="CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058."><div class="figcaption">CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.</div>
 </div>
 <p>The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Use R 4.4.0 or later. The current CRAN builds of <a href="https://cran.r-project.org/package=MASS" class="external-link">MASS</a> and <a href="https://cran.r-project.org/package=transport" class="external-link">transport</a> require R 4.4.0 and 4.1 respectively. The examples were tested locally with R 4.4.2. Run this in R.</p>
+<p>Use R 4.4.0 or later. The examples were tested locally with R 4.4.2. Run this in R.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"remotes"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"Yiming-S/DA4BCI"</span><span class="op">)</span></span>
@@ -87,7 +91,7 @@
 <span><span class="va">gap</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/norm.html" class="external-link">norm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cov</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span>, <span class="st">"F"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Before %.6f  After %.6f\n"</span>,</span>
 <span>            <span class="fu">gap</span><span class="op">(</span><span class="va">source_data</span>, <span class="va">target_data</span><span class="op">)</span>, <span class="fu">gap</span><span class="op">(</span><span class="va">Xs</span>, <span class="va">Xt</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre class="text"><code>Before 6.111107  After 0.000876</code></pre>
+<pre class="text"><code>Before 6.111107  After 0.000058</code></pre>
 <p>The gap is the Frobenius norm of the difference between the sample covariances. <strong>Always pair the two matrices returned by the same call.</strong> CORAL keeps the target unchanged. SA and several other methods transform it.</p>
 <div class="section level3">
 <h3 id="measure-distribution-shift">Measure distribution shift<a class="anchor" aria-label="anchor" href="#measure-distribution-shift"></a>
@@ -109,16 +113,16 @@
 <tr>
 <td>MMD</td>
 <td align="right">0.207036</td>
-<td align="right">0.173156</td>
+<td align="right">0.015587</td>
 </tr>
 <tr>
 <td>Energy distance</td>
 <td align="right">0.665737</td>
-<td align="right">0.693489</td>
+<td align="right">0.263359</td>
 </tr>
 </tbody>
 </table>
-<p>Here MMD decreases while energy distance increases. Neither metric measures classification accuracy. The summary also supports <code>MMD2</code>, <code>PAD</code>, <code>Geodesic</code>, <code>Mahalanobis</code> and <code>Wasserstein</code>. <code><a href="reference/compute_mmd.html">compute_mmd()</a></code> returns MMD squared. <code><a href="reference/evaluate_shift.html">evaluate_shift()</a></code> reports MMD with bandwidth 1 and Wasserstein distance.</p>
+<p>Both distances decrease here. Neither metric measures classification accuracy. The summary also supports <code>MMD2</code>, <code>PAD</code>, <code>Geodesic</code>, <code>Mahalanobis</code> and <code>Wasserstein</code>. <code><a href="reference/compute_mmd.html">compute_mmd()</a></code> returns MMD squared. <code><a href="reference/evaluate_shift.html">evaluate_shift()</a></code> reports MMD with bandwidth 1 and Wasserstein distance.</p>
 </div>
 <div class="section level3">
 <h3 id="switch-methods">Switch methods<a class="anchor" aria-label="anchor" href="#switch-methods"></a>
@@ -271,10 +275,16 @@
 <li>David Degras · <a href="mailto:david.degras@umb.edu" class="email">david.degras@umb.edu</a>
 </li>
 </ul>
-<p>Run <code>citation("DA4BCI")</code> in R for the installed package citation. Use the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff" class="external-link">software citation</a> and report the version or commit used in your analysis.</p>
+<p>If you used version 0.2.0 of the R package, cite the archived release.</p>
+<blockquote>
+<p>Shen, Y., &amp; Degras, D. (2026). <em>DA4BCI</em> (v0.2.0) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25343488" class="external-link">https://doi.org/10.5281/zenodo.25343488</a></p>
+</blockquote>
+<p><a href="https://zenodo.org/records/25343488" class="external-link">Version 0.2.0 on Zenodo</a> · <a href="https://doi.org/10.5281/zenodo.25343487" class="external-link">All versions</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff" class="external-link">Citation metadata</a></p>
+<p>Run <code>citation("DA4BCI")</code> in R for the citation of your installed package.</p>
 <p><a href="https://yimings.com.cn/portfolio/2024-r-package-da4bci/" class="external-link">Project page</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/NEWS.md" class="external-link">Changes</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link">MIT license</a></p>
 </div>
 </div>
+
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">

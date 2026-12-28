@@ -12,13 +12,13 @@ EEG features can shift across recording sessions or participants. **DA4BCI lets 
 
 [Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python version](https://github.com/Yiming-S/DA4BCI-Python) · [Citation](#authors-and-citation)
 
-![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000876.](man/figures/da4bci-cover.svg)
+![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.](man/figures/da4bci-cover.svg)
 
 The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.
 
 ## Installation
 
-Use R 4.4.0 or later. The current CRAN builds of [MASS](https://cran.r-project.org/package=MASS) and [transport](https://cran.r-project.org/package=transport) require R 4.4.0 and 4.1 respectively. The examples were tested locally with R 4.4.2. Run this in R.
+Use R 4.4.0 or later. The examples were tested locally with R 4.4.2. Run this in R.
 
 ```r
 if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
@@ -50,7 +50,7 @@ cat(sprintf("Before %.6f  After %.6f\n",
 ```
 
 ```text
-Before 6.111107  After 0.000876
+Before 6.111107  After 0.000058
 ```
 
 The gap is the Frobenius norm of the difference between the sample covariances. **Always pair the two matrices returned by the same call.** CORAL keeps the target unchanged. SA and several other methods transform it.
@@ -69,10 +69,10 @@ round(rbind(Before = metrics(source_data, target_data), After = metrics(Xs, Xt))
 
 | Metric | Before | After CORAL |
 | --- | ---: | ---: |
-| MMD | 0.207036 | 0.173156 |
-| Energy distance | 0.665737 | 0.693489 |
+| MMD | 0.207036 | 0.015587 |
+| Energy distance | 0.665737 | 0.263359 |
 
-Here MMD decreases while energy distance increases. Neither metric measures classification accuracy. The summary also supports `MMD2`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. `compute_mmd()` returns MMD squared. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance.
+Both distances decrease here. Neither metric measures classification accuracy. The summary also supports `MMD2`, `PAD`, `Geodesic`, `Mahalanobis` and `Wasserstein`. `compute_mmd()` returns MMD squared. `evaluate_shift()` reports MMD with bandwidth 1 and Wasserstein distance.
 
 ### Switch methods
 

@@ -107,7 +107,8 @@ the covariance of <code>weighted_source_data</code> plus \(\mathrm{ridge}\,I\).<
 where \(\lambda_i\) are the eigenvalues of \(C_s^{-1} C_t\).</p></li>
 <li><p><strong>Procrustes Alignment</strong> uses singular value decomposition (SVD) to find
 a rotation matrix that aligns the principal axes of <code>C_source</code> to
-those of <code>C_target</code>.</p></li>
+those of <code>C_target</code>. Each source axis keeps the sign that is
+nearer to its target axis.</p></li>
 </ol></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
