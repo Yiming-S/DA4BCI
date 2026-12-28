@@ -8,7 +8,8 @@
 #'   representing the source domain.
 #' @param target_data A target matrix with the same feature columns as the source.
 #' @param k An integer specifying the number of latent components. Default = 10.
-#' @param sigma A numeric value for the RBF kernel bandwidth. Default = 1.
+#' @param sigma A numeric value for the RBF kernel bandwidth. With \code{NULL},
+#'   the default, use \code{sigma_med(source_data, target_data)}.
 #' @param mu A positive regularization term. Default = 1.
 #'
 #' @return A list containing:
@@ -25,20 +26,20 @@
 #' set.seed(123)
 #' src <- matrix(rnorm(100), nrow=20, ncol=5)
 #' tgt <- matrix(rnorm(100, mean=2), nrow=20, ncol=5)
-#' res <- domain_adaptation_tca(src, tgt, k = 5, sigma = 1, mu = 0.1)
+#' res <- domain_adaptation_tca(src, tgt, k = 5, mu = 0.1)
 #' str(res)
 #'
 #' @export
 
 domain_adaptation_tca <- function(source_data, target_data,
                                   k = 10,
-                                  sigma = 1,
+                                  sigma = NULL,
                                   mu = 1) {
 
   if (!is.finite(mu) || mu <= 0) stop("mu must be positive")
   ns <- nrow(source_data)
   X <- rbind(source_data, target_data)
-  K <- rbf_kernel(X, X, sigma)
+  K <- rbf_kernel(X, X, .bandwidth(source_data, target_data, sigma))
   diag(K) <- 1
   a <- rowMeans(K[, seq_len(ns), drop = FALSE]) -
        rowMeans(K[, -seq_len(ns), drop = FALSE])

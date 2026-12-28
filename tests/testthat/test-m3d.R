@@ -98,3 +98,22 @@ test_that("M3D uses its default stages when either stage is explicitly NULL", {
                                  control = list(source_labels = labels)),
                default)
 })
+
+test_that("M3D stage 2 keeps every stage 1 component by default", {
+  set.seed(6)
+  src <- matrix(rnorm(60 * 20), 60)
+  tgt <- matrix(rnorm(50 * 20, mean = 1), 50)
+  run <- function(...) {
+    res <- domain_adaptation_m3d(src, seq_len(60) %% 2, tgt, l_iter = 2,
+                                 stage1 = list(method = "tca", control = list(k = 12)), ...)
+    rbind(res$weighted_source_data, res$target_data)
+  }
+
+  default <- run()
+  expect_identical(run(stage2 = NULL), default)
+  expect_identical(run(stage2 = list(method = "sa")), default)
+  expect_identical(run(stage2 = list(method = "sa", control = list(k = 12))), default)
+  # A requested k still limits the second stage.
+  limited <- run(stage2 = list(method = "sa", control = list(k = 10)))
+  expect_gt(max(abs(limited - default)), 1e-3)
+})

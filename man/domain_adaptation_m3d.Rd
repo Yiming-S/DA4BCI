@@ -8,8 +8,8 @@ domain_adaptation_m3d(
   source_data,
   source_labels,
   target_data,
-  stage1 = list(method = "tca", control = list(k = NULL, sigma = 1)),
-  stage2 = list(method = "sa", control = list(k = 10)),
+  stage1 = list(method = "tca", control = list()),
+  stage2 = list(method = "sa", control = list()),
   l_iter = 10,
   lambda_ridge = 0.01,
   eta_kernel = 0.1,
@@ -29,11 +29,11 @@ number of columns as \code{source_data}.}
 
 \item{stage1}{A list specifying the method and control parameters for the first
 alignment stage. Passing \code{NULL} uses the default TCA configuration
-with automatic dimension selection and \code{sigma = 1}.}
+with automatic dimension and bandwidth selection.}
 
 \item{stage2}{A list specifying the method and control parameters for the second
-alignment stage. Passing \code{NULL} uses the default SA configuration
-with \code{k = 10}.}
+alignment stage. Passing \code{NULL} uses SA. When \code{control} has no
+\code{k}, the second stage uses the \code{k} of the first.}
 
 \item{l_iter}{Number of iterations for label refinement and class-wise alignment. Default: 10.}
 

@@ -8,7 +8,7 @@ domain_adaptation_mida(
   source_data,
   target_data,
   k = 10,
-  sigma = 1,
+  sigma = NULL,
   mu = 0.1,
   max = TRUE
 )
@@ -24,7 +24,9 @@ with the same number of columns as \code{source_data}.}
 to retain in the final subspace. Default is 10.}
 
 \item{sigma}{A numeric bandwidth parameter for the RBF kernel used
-in the domain-adaptation procedure. Default is 1.}
+in the domain-adaptation procedure. With \code{NULL}, the default, use
+\code{sigma_med(source_data, target_data)}. The kernel also sees a 0/1
+domain column, so rescale features that are much smaller than 1.}
 
 \item{mu}{Positive weight on projected variance (default = 0.1).}
 
@@ -60,11 +62,11 @@ src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 tgt <- matrix(rnorm(100, mean = 3), nrow = 20, ncol = 5)
 
 # Maximize domain dependence
-res_mida_max <- domain_adaptation_mida(src, tgt, k = 3, sigma = 1, mu = 0.1, max = TRUE)
+res_mida_max <- domain_adaptation_mida(src, tgt, k = 3, mu = 0.1, max = TRUE)
 aligned_src_max <- res_mida_max$weighted_source_data
 
 # Minimize domain dependence
-res_mida_min <- domain_adaptation_mida(src, tgt, k = 3, sigma = 1, mu = 0.1, max = FALSE)
+res_mida_min <- domain_adaptation_mida(src, tgt, k = 3, mu = 0.1, max = FALSE)
 aligned_src_min <- res_mida_min$weighted_source_data
 
 }

@@ -126,7 +126,7 @@ domain_adaptation <- function(source_data,
   #TCA
   if (method == "tca") {
     k     <- control$k     %||% 10
-    sigma <- control$sigma %||% 1
+    sigma <- control$sigma
     mu    <- control$mu    %||% 1
     return(domain_adaptation_tca(source_data, target_data,
                                  k = k, sigma = sigma, mu = mu))
@@ -139,7 +139,7 @@ domain_adaptation <- function(source_data,
     # MIDA
   } else if (method == "mida") {
     k     <- control$k     %||% 10
-    sigma <- control$sigma %||% 1
+    sigma <- control$sigma
     mu    <- control$mu    %||% 0.1
     max   <- control$max   %||% TRUE
     return(domain_adaptation_mida(source_data, target_data,

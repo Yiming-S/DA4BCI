@@ -14,10 +14,10 @@
 #'   number of columns as \code{source_data}.
 #' @param stage1 A list specifying the method and control parameters for the first
 #'   alignment stage. Passing \code{NULL} uses the default TCA configuration
-#'   with automatic dimension selection and \code{sigma = 1}.
+#'   with automatic dimension and bandwidth selection.
 #' @param stage2 A list specifying the method and control parameters for the second
-#'   alignment stage. Passing \code{NULL} uses the default SA configuration
-#'   with \code{k = 10}.
+#'   alignment stage. Passing \code{NULL} uses SA. When \code{control} has no
+#'   \code{k}, the second stage uses the \code{k} of the first.
 #' @param l_iter Number of iterations for label refinement and class-wise alignment. Default: 10.
 #' @param lambda_ridge Regularization strength for the ridge regression step. Default: 1e-2.
 #' @param eta_kernel Weight for class-aware kernel alignment term. Default: 0.1.
@@ -68,8 +68,8 @@
 #'
 domain_adaptation_m3d <- function(
     source_data, source_labels, target_data,
-    stage1 = list(method = "tca", control = list(k = NULL, sigma = 1)),
-    stage2 = list(method = "sa", control = list(k = 10)),
+    stage1 = list(method = "tca", control = list()),
+    stage2 = list(method = "sa", control = list()),
     l_iter = 10, lambda_ridge = 1e-2, eta_kernel = 0.1, label_offset = 0,
     expl_var = 0.90, max_dim = 30)
 {
@@ -92,12 +92,15 @@ domain_adaptation_m3d <- function(
   }
 
   # Explicit NULL selects the same configurations as omitted arguments.
-  stage1 <- stage1 %||% list(method = "tca", control = list(k = NULL, sigma = 1))
-  stage2 <- stage2 %||% list(method = "sa", control = list(k = 10))
+  stage1 <- stage1 %||% list(method = "tca", control = list())
+  stage2 <- stage2 %||% list(method = "sa", control = list())
 
   # Auto-dimensioning
   if (is.null(stage1$control$k))
     stage1$control$k <- auto_dim(rbind(source_data, target_data))
+  # TCA components have equal variance, so SA would drop arbitrary ones.
+  if (is.null(stage2$control$k))
+    stage2$control$k <- stage1$control$k
   if (is.null(stage2$control$dim_subspace))
     stage2$control$dim_subspace <- min(stage1$control$k, max_dim)
 

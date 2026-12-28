@@ -136,6 +136,17 @@ sigma_med <- function(X, Y, m = 400, seed = 0) {
   d_med
 }
 
+# Return sigma, or the median input distance when sigma is NULL.
+.bandwidth <- function(source, target, sigma) {
+  if (!is.null(sigma)) return(sigma)
+  sigma <- sigma_med(source, target)
+  # sigma_med returns NA for too few rows and eps for a zero median.
+  if (is.na(sigma) || sigma <= .Machine$double.eps) {
+    stop("The median distance gives no usable bandwidth. Pass sigma.")
+  }
+  sigma
+}
+
 
 
 #' Pairwise Euclidean Distance Matrix

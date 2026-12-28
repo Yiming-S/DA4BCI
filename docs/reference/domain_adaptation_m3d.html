@@ -53,8 +53,8 @@ followed by iterative refinement of class-aware alignment with pseudo-labels.</p
 <span>  <span class="va">source_data</span>,</span>
 <span>  <span class="va">source_labels</span>,</span>
 <span>  <span class="va">target_data</span>,</span>
-<span>  stage1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"tca"</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="cn">NULL</span>, sigma <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  stage2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"sa"</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>k <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  stage1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"tca"</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  stage2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"sa"</span>, control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  l_iter <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  lambda_ridge <span class="op">=</span> <span class="fl">0.01</span>,</span>
 <span>  eta_kernel <span class="op">=</span> <span class="fl">0.1</span>,</span>
@@ -85,13 +85,13 @@ number of columns as <code>source_data</code>.</p></dd>
 <dt id="arg-stage-">stage1<a class="anchor" aria-label="anchor" href="#arg-stage-"></a></dt>
 <dd><p>A list specifying the method and control parameters for the first
 alignment stage. Passing <code>NULL</code> uses the default TCA configuration
-with automatic dimension selection and <code>sigma = 1</code>.</p></dd>
+with automatic dimension and bandwidth selection.</p></dd>
 
 
 <dt id="arg-stage-">stage2<a class="anchor" aria-label="anchor" href="#arg-stage-"></a></dt>
 <dd><p>A list specifying the method and control parameters for the second
-alignment stage. Passing <code>NULL</code> uses the default SA configuration
-with <code>k = 10</code>.</p></dd>
+alignment stage. Passing <code>NULL</code> uses SA. When <code>control</code> has no
+<code>k</code>, the second stage uses the <code>k</code> of the first.</p></dd>
 
 
 <dt id="arg-l-iter">l_iter<a class="anchor" aria-label="anchor" href="#arg-l-iter"></a></dt>
@@ -159,9 +159,9 @@ in cross-subject and cross-session EEG-based emotion recognition.
 <span class="r-in"><span><span class="va">labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">100</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">domain_adaptation_m3d</span><span class="op">(</span><span class="va">src</span>, <span class="va">labels</span>, <span class="va">tgt</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">weighted_source_data</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  num [1:100, 1:17] 0.3989 -0.2837 -0.2215 -0.1703 0.0326 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  num [1:100, 1:17] -0.76193 1.41634 0.19277 -0.00925 -0.86083 ...</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html" class="external-link">str</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">target_data</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  num [1:100, 1:17] -0.2083 -1.7656 -0.2619 -0.3699 0.0115 ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  num [1:100, 1:17] -0.421 0.499 0.136 0.425 0.549 ...</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
