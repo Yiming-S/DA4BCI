@@ -85,7 +85,8 @@ number of columns as <code>source_data</code>.</p></dd>
 <dt id="arg-stage-">stage1<a class="anchor" aria-label="anchor" href="#arg-stage-"></a></dt>
 <dd><p>A list specifying the method and control parameters for the first
 alignment stage. Passing <code>NULL</code> uses the default TCA configuration
-with automatic dimension and bandwidth selection.</p></dd>
+with automatic dimension and bandwidth selection. When the second stage is
+SA, the automatic dimension stays below the number of trials in each domain.</p></dd>
 
 
 <dt id="arg-stage-">stage2<a class="anchor" aria-label="anchor" href="#arg-stage-"></a></dt>
