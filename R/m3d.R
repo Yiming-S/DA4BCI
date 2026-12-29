@@ -14,7 +14,8 @@
 #'   number of columns as \code{source_data}.
 #' @param stage1 A list specifying the method and control parameters for the first
 #'   alignment stage. Passing \code{NULL} uses the default TCA configuration
-#'   with automatic dimension and bandwidth selection.
+#'   with automatic dimension and bandwidth selection. When the second stage is
+#'   SA, the automatic dimension stays below the number of trials in each domain.
 #' @param stage2 A list specifying the method and control parameters for the second
 #'   alignment stage. Passing \code{NULL} uses SA. When \code{control} has no
 #'   \code{k}, the second stage uses the \code{k} of the first.
@@ -96,8 +97,14 @@ domain_adaptation_m3d <- function(
   stage2 <- stage2 %||% list(method = "sa", control = list())
 
   # Auto-dimensioning
-  if (is.null(stage1$control$k))
-    stage1$control$k <- auto_dim(rbind(source_data, target_data))
+  if (is.null(stage1$control$k)) {
+    cap <- max_dim
+    # SA keeps fewer components than a domain has trials. It would drop the
+    # rest whatever they carry, because TCA equalizes their variance.
+    if (identical(stage2$method, "sa"))
+      cap <- max(1, min(cap, nrow(source_data) - 1, nrow(target_data) - 1))
+    stage1$control$k <- auto_dim(rbind(source_data, target_data), cap = cap)
+  }
   # TCA components have equal variance, so SA would drop arbitrary ones.
   if (is.null(stage2$control$k))
     stage2$control$k <- stage1$control$k

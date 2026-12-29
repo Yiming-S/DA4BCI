@@ -29,7 +29,8 @@ number of columns as \code{source_data}.}
 
 \item{stage1}{A list specifying the method and control parameters for the first
 alignment stage. Passing \code{NULL} uses the default TCA configuration
-with automatic dimension and bandwidth selection.}
+with automatic dimension and bandwidth selection. When the second stage is
+SA, the automatic dimension stays below the number of trials in each domain.}
 
 \item{stage2}{A list specifying the method and control parameters for the second
 alignment stage. Passing \code{NULL} uses SA. When \code{control} has no
