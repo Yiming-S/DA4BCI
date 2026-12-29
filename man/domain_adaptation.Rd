@@ -16,7 +16,8 @@ the same number of columns as \code{source_data}.}
 
 \item{method}{A character string specifying the chosen domain adaptation method. Valid
 choices are \code{"tca"}, \code{"sa"}, \code{"mida"}, \code{"rd"}, \code{"coral"},
-\code{"gfk"}, \code{"art"}, \code{"pt"}, \code{"ot"}, or \code{"m3d"}. Defaults to \code{"sa"}.}
+\code{"gfk"}, \code{"art"}, \code{"pt"}, \code{"ot"}, \code{"m3d"},
+or \code{"lsc"}. Defaults to \code{"sa"}.}
 
 \item{control}{A named list of additional parameters passed to the selected method. For example:
 \itemize{
@@ -32,6 +33,8 @@ choices are \code{"tca"}, \code{"sa"}, \code{"mida"}, \code{"rd"}, \code{"coral"
 \item \code{m3d}: \code{source_labels}, \code{stage1}, \code{stage2},
 \code{l_iter}, \code{lambda_ridge}, \code{eta_kernel},
 \code{label_offset}, \code{expl_var}, \code{max_dim}
+\item \code{lsc}: \code{source_labels}, \code{prior_strength}, \code{maxit},
+\code{tol}
 }}
 }
 \value{
@@ -43,6 +46,8 @@ A list whose structure depends on the selected \code{method}. Typically, it incl
 \item{\code{transformation_matrix}}{(ART/PT) The linear map applied to the source data.}
 \item{\code{converged}, \code{residual}}{(OT) Whether the transport plan
 met the marginal tolerance and the final maximum absolute marginal error.}
+\item{\code{classes}, \code{target_priors}, \code{converged}}{(LSC) The class
+labels, their estimated target proportions and whether the fit converged.}
 }
 }
 \description{
@@ -51,7 +56,7 @@ particularly in EEG-based scenarios. Users can choose among TCA (Transfer Compon
 Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
 ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
-or M3D (Manifold-based Multi-step Domain Adaptation).
+M3D (Manifold-based Multi-step Domain Adaptation), or LSC (Label-Shift Centering).
 The method-specific parameters are passed via the \code{control} list.
 }
 \details{
@@ -78,6 +83,8 @@ estimates via the map \eqn{E=(C_T C_S^{-1})^{1/2}}.}
 using an entropy-regularized transport plan.}
 \item{\strong{M3D}}{Manifold-based multi-step Domain adaptation with Dynamic
 distribution: two-stage alignment followed by iterative kernel refinement.}
+\item{\strong{LSC}}{Label-Shift Centering: removes each domain's mean, corrected
+for the estimated class proportions of the target.}
 }
 }
 \examples{
@@ -115,5 +122,6 @@ See the individual method pages for the remaining references.
 \code{\link{domain_adaptation_mida}}, \code{\link{domain_adaptation_riemannian}},
 \code{\link{domain_adaptation_coral}}, \code{\link{domain_adaptation_gfk}},
 \code{\link{domain_adaptation_art}}, \code{\link{domain_adaptation_pt}},
-\code{\link{domain_adaptation_m3d}}, \code{\link{domain_adaptation_ot}}
+\code{\link{domain_adaptation_m3d}}, \code{\link{domain_adaptation_ot}},
+\code{\link{domain_adaptation_lsc}}
 }

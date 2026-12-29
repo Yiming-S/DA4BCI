@@ -9,7 +9,7 @@
 #' Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 #' RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
 #' ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
-#' or M3D (Manifold-based Multi-step Domain Adaptation).
+#' M3D (Manifold-based Multi-step Domain Adaptation), or LSC (Label-Shift Centering).
 #' The method-specific parameters are passed via the \code{control} list.
 #'
 #' @param source_data A numeric matrix or data frame representing the source domain, with
@@ -18,7 +18,8 @@
 #'   the same number of columns as \code{source_data}.
 #' @param method A character string specifying the chosen domain adaptation method. Valid
 #'   choices are \code{"tca"}, \code{"sa"}, \code{"mida"}, \code{"rd"}, \code{"coral"},
-#'   \code{"gfk"}, \code{"art"}, \code{"pt"}, \code{"ot"}, or \code{"m3d"}. Defaults to \code{"sa"}.
+#'   \code{"gfk"}, \code{"art"}, \code{"pt"}, \code{"ot"}, \code{"m3d"},
+#'   or \code{"lsc"}. Defaults to \code{"sa"}.
 #' @param control A named list of additional parameters passed to the selected method. For example:
 #' \itemize{
 #'   \item \code{tca}: \code{k}, \code{sigma}, \code{mu}
@@ -33,6 +34,8 @@
 #'   \item \code{m3d}: \code{source_labels}, \code{stage1}, \code{stage2},
 #'                     \code{l_iter}, \code{lambda_ridge}, \code{eta_kernel},
 #'                     \code{label_offset}, \code{expl_var}, \code{max_dim}
+#'   \item \code{lsc}: \code{source_labels}, \code{prior_strength}, \code{maxit},
+#'                     \code{tol}
 #' }
 #'
 #' @details
@@ -59,6 +62,8 @@
 #'   using an entropy-regularized transport plan.}
 #'   \item{\strong{M3D}}{Manifold-based multi-step Domain adaptation with Dynamic
 #'   distribution: two-stage alignment followed by iterative kernel refinement.}
+#'   \item{\strong{LSC}}{Label-Shift Centering: removes each domain's mean, corrected
+#'   for the estimated class proportions of the target.}
 #' }
 #'
 #' @return A list whose structure depends on the selected \code{method}. Typically, it includes:
@@ -69,6 +74,8 @@
 #'   \item{\code{transformation_matrix}}{(ART/PT) The linear map applied to the source data.}
 #'   \item{\code{converged}, \code{residual}}{(OT) Whether the transport plan
 #'   met the marginal tolerance and the final maximum absolute marginal error.}
+#'   \item{\code{classes}, \code{target_priors}, \code{converged}}{(LSC) The class
+#'   labels, their estimated target proportions and whether the fit converged.}
 #' }
 #'
 #' @references
@@ -86,7 +93,8 @@
 #'   \code{\link{domain_adaptation_mida}}, \code{\link{domain_adaptation_riemannian}},
 #'   \code{\link{domain_adaptation_coral}}, \code{\link{domain_adaptation_gfk}},
 #'   \code{\link{domain_adaptation_art}}, \code{\link{domain_adaptation_pt}},
-#'   \code{\link{domain_adaptation_m3d}}, \code{\link{domain_adaptation_ot}}
+#'   \code{\link{domain_adaptation_m3d}}, \code{\link{domain_adaptation_ot}},
+#'   \code{\link{domain_adaptation_lsc}}
 #'
 #' @examples
 #' # Simulate data
@@ -121,7 +129,7 @@ domain_adaptation <- function(source_data,
     stop("Provide numeric matrices with the same number of features.")
   method <- match.arg(method,
                       choices = c("tca", "sa", "mida", "rd",
-                                  "coral", "gfk", "art", "pt", "m3d", "ot"))
+                                  "coral", "gfk", "art", "pt", "m3d", "ot", "lsc"))
 
   #TCA
   if (method == "tca") {
@@ -193,6 +201,18 @@ domain_adaptation <- function(source_data,
       label_offset  = control$label_offset  %||% 0,
       expl_var      = control$expl_var      %||% 0.90,
       max_dim       = control$max_dim       %||% 30))
+
+    # LSC
+  } else if (method == "lsc") {
+    if (is.null(control$source_labels))
+      stop("method = 'lsc' requires control$source_labels")
+    return(domain_adaptation_lsc(
+      source_data    = source_data,
+      source_labels  = control$source_labels,
+      target_data    = target_data,
+      prior_strength = control$prior_strength %||% 10,
+      maxit          = control$maxit          %||% 500,
+      tol            = control$tol            %||% 1e-6))
   }
 }
 

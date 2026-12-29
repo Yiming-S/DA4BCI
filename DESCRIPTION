@@ -10,7 +10,7 @@ Authors@R:
     )
 Description:
     Aligns electroencephalography (EEG) features across sessions or participants
-    using ten domain adaptation methods. A shared interface supports
+    using eleven domain adaptation methods. A shared interface supports
     subspace, kernel, covariance and optimal transport methods. Distribution
     distances and diagnostic plots compare the source and target samples
     before and after alignment. Methods include transfer component analysis

@@ -36,6 +36,8 @@ Other domain-adaptation:
 \code{\link{euclidean_alignment}()},
 \code{\link{evaluate_shift}()},
 \code{\link{kmm_weights}()},
-\code{\link{label_shift_em}()}
+\code{\link{label_shift_em}()},
+\code{\link{recenter_init}()},
+\code{\link{recenter_update}()}
 }
 \concept{domain-adaptation}
