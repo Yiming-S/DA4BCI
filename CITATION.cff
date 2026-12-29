@@ -13,6 +13,7 @@ authors:
     email: "david.degras@umb.edu"
     orcid: "https://orcid.org/0000-0002-7221-584X"
 version: "0.3.0"
+date-released: "2026-12-29"
 doi: "10.5281/zenodo.25343487"
 repository-code: "https://github.com/Yiming-S/DA4BCI"
 url: "https://github.com/Yiming-S/DA4BCI"
