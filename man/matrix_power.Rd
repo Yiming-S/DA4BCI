@@ -34,7 +34,9 @@ Numeric (p × p) matrix \eqn{A^{\mathrm{pow}}}.
 symmetric eigendecomposition.
 }
 \details{
-The spectral calculation floors eigenvalues at \code{eig_eps}.
+The spectral calculation floors eigenvalues at \code{eig_eps}. This floor and
+\code{ridge_eps} are multiplied by the mean eigenvalue of \code{A} when it is
+below 1, so the unit of the data does not matter.
 Powers 1, 0 and -1 use shortcuts when available.
 }
 \seealso{

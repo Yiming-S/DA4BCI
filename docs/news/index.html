@@ -45,6 +45,9 @@
 <li>New functions <code><a href="../reference/recenter_init.html">recenter_init()</a></code> and <code><a href="../reference/recenter_update.html">recenter_update()</a></code> recenter feature vectors or covariance matrices one trial at a time, for online decoding.</li>
 <li>TCA and MIDA stop when the data give no usable default bandwidth, for example when most trials are identical.</li>
 <li>CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these defaults. Recompute analyses that use them, including classification results.</li>
+<li>CORAL now maps the centered source and adds the target mean, as PT and ART do. Before, the covariance map also multiplied the source mean, which could move the domains further apart. In the EEG tutorial the distance between the means of S001R04 and S001R08 grew from 0.51 to 10.2. Pass <code>center = FALSE</code> to map the uncentered source.</li>
+<li>EEG in volts now gives the same results as microvolts in CORAL, ART, <code><a href="../reference/euclidean_alignment.html">euclidean_alignment()</a></code>, the Riemannian distance of RD and the Mahalanobis distance. The same holds for PAD with power in squared volts. Fixed tolerances and ridges near 1e-6 swamped such small variances. They now scale with the mean variance when it is below 1, and results for larger variances are unchanged. Pass <code>lambda = 1e-5</code> to CORAL to use the earlier fixed value. MIDA still needs rescaled features.</li>
+<li>Page-Hinkley no longer reports the level of a stationary stream as a change. The mean started at 0, so a constant stream of 10 raised an alarm after six observations. It is now the plain average of the first <code>1 / (1 - alpha)</code> observations and then forgets old ones as before.</li>
 <li>MASS is no longer a dependency.</li>
 </ul></div>
     <div class="section level2">

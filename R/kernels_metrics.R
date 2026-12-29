@@ -407,7 +407,7 @@ compute_mahalanobis <- function(source, target,
 
   # Stable inversion via eigen decomposition (SPD guard)
   eig <- eigen(S, symmetric = TRUE)
-  eps <- .Machine$double.eps^0.5
+  eps <- .Machine$double.eps^0.5 * .unit_scale(S)
   eig$values[eig$values < eps] <- eps
   SInv <- eig$vectors %*% (diag(1 / eig$values, p, p)) %*% t(eig$vectors)
 

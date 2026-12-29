@@ -7,18 +7,21 @@
 ph_init(delta = 0.005, lambda = 50, alpha = 0.999)
 }
 \arguments{
-\item{delta}{Insensitivity parameter for mean deviation.}
+\item{delta}{Increase to tolerate, in units of the observations.}
 
-\item{lambda}{Detection threshold.}
+\item{lambda}{Detection threshold, in units of the observations.}
 
-\item{alpha}{Exponential moving average factor for the mean.}
+\item{alpha}{Weight of the past in the mean. The mean is the plain average of
+the first \code{1 / (1 - alpha)} observations and then forgets old ones.
+With 1 it stays the plain average.}
 }
 \value{
 List state to be passed to \code{\link{ph_update}}.
 }
 \description{
 \code{ph_init} initializes the internal state for the Page–Hinkley change
-detection test with exponential moving average.
+detection test. The detector reports an increase of the mean. Pass \code{-x}
+to detect a decrease. After an alarm, call \code{ph_init()} again to start over.
 }
 \examples{
 s <- ph_init()

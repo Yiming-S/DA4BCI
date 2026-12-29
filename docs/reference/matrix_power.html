@@ -87,7 +87,9 @@ symmetric eigendecomposition.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The spectral calculation floors eigenvalues at <code>eig_eps</code>.
+    <p>The spectral calculation floors eigenvalues at <code>eig_eps</code>. This floor and
+<code>ridge_eps</code> are multiplied by the mean eigenvalue of <code>A</code> when it is
+below 1, so the unit of the data does not matter.
 Powers 1, 0 and -1 use shortcuts when available.</p>
     </div>
     <div class="section level2">

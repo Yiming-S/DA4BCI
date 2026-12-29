@@ -11,8 +11,9 @@ Start with two numeric matrices with observations in rows and the same features
 in the same column order. Compare with an unadapted baseline on held-out
 labels. Only use target features available at the time of adaptation.
 
-CORAL targets covariance. A shift in the mean alone requires a separate
-centering step or a method that also adjusts the mean. MIDA penalizes domain
+CORAL matches the covariance and the mean of the target. Python versions up to
+0.3.0 and R versions up to 0.2.0 leave the mean to a separate centering step.
+MIDA penalizes domain
 dependence by default. Versions up to 0.2.0 rewarded it unless you set
 `control = list(max = FALSE)` in R or `control={"max": False}` in Python.
 TCA and MIDA default to the median distance between

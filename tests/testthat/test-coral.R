@@ -150,3 +150,17 @@ test_that("CORAL keeps feature names and rejects missing values", {
   expect_error(domain_adaptation_coral(bad, y))
   expect_error(domain_adaptation_coral(y, bad))
 })
+
+test_that("CORAL matches the target mean unless center = FALSE", {
+  # Mapping uncentered features multiplies their mean by the covariance map,
+  # which can move the domains further apart.
+  set.seed(6)
+  x <- mixed_domain(60, 6, shift = 5)
+  y <- mixed_domain(50, 6, shift = 5)
+  gap <- function(a) sqrt(sum((colMeans(a) - colMeans(y))^2))
+  aligned <- domain_adaptation(x, y, "coral")$weighted_source_data
+  expect_equal(colMeans(aligned), colMeans(y), tolerance = 1e-10)
+  raw <- domain_adaptation(x, y, "coral", list(center = FALSE))$weighted_source_data
+  expect_gt(gap(raw), gap(x))
+  expect_equal(cov(raw), cov(aligned), tolerance = 1e-8)
+})

@@ -11,7 +11,9 @@ riemannian_mean(cov_matrices, max_iterations = 500, epsilon = 1e-05)
 
 \item{max_iterations}{Integer maximum iterations. Default \code{500}.}
 
-\item{epsilon}{Convergence tolerance on Frobenius norm. Default \code{1e-5}.}
+\item{epsilon}{Convergence tolerance on Frobenius norm. Default \code{1e-5}.
+It is multiplied by the mean eigenvalue when this is below 1, as for
+covariances of EEG in volts.}
 }
 \value{
 Numeric (p × p) SPD matrix: the Riemannian mean.

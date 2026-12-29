@@ -25,7 +25,7 @@ or \code{"lsc"}. Defaults to \code{"sa"}.}
 \item \code{sa}: \code{k}
 \item \code{mida}: \code{k}, \code{sigma}, \code{mu}, \code{max}
 \item \code{rd}: (none; covariances computed internally)
-\item \code{coral}: \code{lambda}
+\item \code{coral}: \code{lambda}, \code{center}
 \item \code{gfk}: \code{dim_subspace}
 \item \code{art}: (none; two-argument ART routine)
 \item \code{pt}:  (none; two-argument PT routine)
