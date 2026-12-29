@@ -66,3 +66,25 @@ test_that("MIDA reference values for cross-language validation", {
   expect_equal(dim(res$weighted_source_data), c(10, 3))
   expect_equal(dim(res$target_data), c(10, 3))
 })
+
+test_that("MIDA removes domain differences by default", {
+  set.seed(3)
+  src <- matrix(rnorm(60 * 8), 60)
+  tgt <- matrix(rnorm(50 * 8, mean = 1), 50)
+
+  # Largest standardized difference between the domain means.
+  largest_gap <- function(fit) {
+    a <- fit$weighted_source_data
+    b <- fit$target_data
+    spread <- sqrt((apply(a, 2, var) + apply(b, 2, var)) / 2)
+    max(abs(colMeans(a) - colMeans(b)) / spread)
+  }
+
+  default <- domain_adaptation_mida(src, tgt)
+  expect_identical(domain_adaptation(src, tgt, method = "mida"), default)
+  expect_identical(domain_adaptation(src, tgt, method = "mida",
+                                     control = list(max = FALSE)), default)
+  expect_lt(largest_gap(default), 0.1)
+  expect_gt(largest_gap(domain_adaptation(src, tgt, method = "mida",
+                                          control = list(max = TRUE))), 1)
+})

@@ -44,8 +44,8 @@
 #'   data onto a latent space to reduce distribution mismatch.}
 #'   \item{\strong{SA}}{Subspace Alignment: learns a linear alignment between
 #'   source and target principal components.}
-#'   \item{\strong{MIDA}}{Use \code{control = list(max = FALSE)} to penalize
-#'   dependence on domain labels. The default emphasizes domain dependence.}
+#'   \item{\strong{MIDA}}{Maximum Independence Domain Adaptation: penalizes
+#'   dependence on domain labels. \code{control = list(max = TRUE)} rewards it.}
 #'   \item{\strong{RD}}{Riemannian Distance alignment using covariance rotation.}
 #'   \item{\strong{CORAL}}{Correlation Alignment: matches second-order statistics
 #'   (covariance) via whitening and re-coloring.}
@@ -141,7 +141,7 @@ domain_adaptation <- function(source_data,
     k     <- control$k     %||% 10
     sigma <- control$sigma
     mu    <- control$mu    %||% 0.1
-    max   <- control$max   %||% TRUE
+    max   <- control$max   %||% FALSE
     return(domain_adaptation_mida(source_data, target_data,
                                   k = k, sigma = sigma, mu = mu, max = max))
 
