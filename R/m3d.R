@@ -140,13 +140,13 @@ domain_adaptation_m3d <- function(
 
     Mc <- matrix(0, n_all, n_all)
     for (c in seq_len(ncol(Ysrc))) {
-      S <- idx_s[ Ysrc[,c] == 1 ]
-      T <- idx_t[ Y_t      == c ]
-      if (!length(S) || !length(T)) next
-      Mc[S,S] <- Mc[S,S] + 1/length(S)^2
-      Mc[T,T] <- Mc[T,T] + 1/length(T)^2
-      Mc[S,T] <- Mc[S,T] - 1/(length(S)*length(T))
-      Mc[T,S] <- Mc[T,S] - 1/(length(S)*length(T))
+      in_s <- idx_s[ Ysrc[,c] == 1 ]
+      in_t <- idx_t[ Y_t      == c ]
+      if (!length(in_s) || !length(in_t)) next
+      Mc[in_s,in_s] <- Mc[in_s,in_s] + 1/length(in_s)^2
+      Mc[in_t,in_t] <- Mc[in_t,in_t] + 1/length(in_t)^2
+      Mc[in_s,in_t] <- Mc[in_s,in_t] - 1/(length(in_s)*length(in_t))
+      Mc[in_t,in_s] <- Mc[in_t,in_s] - 1/(length(in_s)*length(in_t))
     }
 
     tr_Mc <- sum(Z_all * (Mc %*% Z_all))

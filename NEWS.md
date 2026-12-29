@@ -1,8 +1,21 @@
-# DA4BCI (development version)
+# DA4BCI 0.3.0
 
+The version numbers of the R and Python packages are independent. Version 0.3.0
+of the Python package does not yet match the mean in CORAL, and it lacks the
+fixes for EEG in volts and for Page-Hinkley described below.
+
+## Changed results
+
+* CORAL and RD outputs change, as do TCA, MIDA and M3D outputs at the default
+  settings. Recompute analyses that use them, including classification results.
 * CORAL now uses the symmetric square roots of Sun et al. (2016). The earlier
   Cholesky factors matched the target covariance but also rotated the source,
   even for identical domains, and the result depended on the column order.
+* CORAL now maps the centered source and adds the target mean, as PT and ART do.
+  Before, the covariance map also multiplied the source mean, which could move
+  the domains further apart. In the EEG tutorial the distance between the means
+  of S001R04 and S001R08 grew from 0.51 to 10.2. Pass `center = FALSE` to map
+  the uncentered source.
 * RD pairs each source eigenvector with the nearer direction of its target
   eigenvector. Orienting each domain separately could reflect an axis after
   a small change in the data.
@@ -11,6 +24,9 @@
   With many or widely spread features, a bandwidth of 1 leaves each trial
   similar only to itself, so the components lose the class information. Pass
   `sigma = 1` to reproduce earlier results.
+* MIDA now penalizes dependence on the domain by default (`max = FALSE`), the
+  objective of Yan et al. (2018). The earlier default rewarded dependence, so
+  the domains stayed apart. Pass `max = TRUE` to reproduce earlier results.
 * The second stage of M3D now keeps as many components as the first unless you
   set its `k`. The earlier default of 10 could discard the class information
   when the first stage kept more than 10.
@@ -19,24 +35,18 @@
   source or target trials, SA had to discard components, and the class
   information could be lost. Results with more trials in both domains are
   unchanged for the default `max_dim = 30`. A `k` that you set is used as given.
-* MIDA now penalizes dependence on the domain by default (`max = FALSE`), the
-  objective of Yan et al. (2018). The earlier default rewarded dependence, so
-  the domains stayed apart. Pass `max = TRUE` to reproduce earlier results.
+
+## New features
+
 * New method `lsc`, label-shift centering. It removes the mean of each domain,
   corrected for the class proportions of the target, which it estimates without
   target labels. It needs `source_labels`. In a benchmark on nine EEG datasets
   it helped only participants with well separated classes.
 * New functions `recenter_init()` and `recenter_update()` recenter feature
   vectors or covariance matrices one trial at a time, for online decoding.
-* TCA and MIDA stop when the data give no usable default bandwidth, for
-  example when most trials are identical.
-* CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these
-  defaults. Recompute analyses that use them, including classification results.
-* CORAL now maps the centered source and adds the target mean, as PT and ART do.
-  Before, the covariance map also multiplied the source mean, which could move
-  the domains further apart. In the EEG tutorial the distance between the means
-  of S001R04 and S001R08 grew from 0.51 to 10.2. Pass `center = FALSE` to map
-  the uncentered source.
+
+## Fixes
+
 * EEG in volts now gives the same results as microvolts in CORAL, ART,
   `euclidean_alignment()`, the Riemannian distance of RD and the Mahalanobis
   distance. The same holds for PAD with power in squared volts. Fixed
@@ -48,6 +58,8 @@
   The mean started at 0, so a constant stream of 10 raised an alarm after six
   observations. It is now the plain average of the first `1 / (1 - alpha)`
   observations and then forgets old ones as before.
+* TCA and MIDA stop when the data give no usable default bandwidth, for
+  example when most trials are identical.
 * MASS is no longer a dependency.
 
 # DA4BCI 0.2.0

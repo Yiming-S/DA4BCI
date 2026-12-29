@@ -1,6 +1,6 @@
 Package: DA4BCI
 Title: Domain Adaptation for Electroencephalography in Brain-Computer Interfaces
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     c(
         person("Yiming", "Shen", email = "sym0574@gmail.com", role = c("aut", "cre"),

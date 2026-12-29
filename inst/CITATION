@@ -3,8 +3,7 @@ bibentry(
   title = "{DA4BCI}: Domain Adaptation for Electroencephalography in Brain-Computer Interfaces",
   author = c(person("Yiming", "Shen"), person("David", "Degras")),
   year = "2026",
-  note = "R package version 0.2.0",
+  note = paste("R package version", meta$Version),
   publisher = "Zenodo",
-  doi = "10.5281/zenodo.25343488",
-  url = "https://zenodo.org/records/25343488"
+  doi = "10.5281/zenodo.25343487"
 )
