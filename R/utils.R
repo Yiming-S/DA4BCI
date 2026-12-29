@@ -162,7 +162,7 @@ euclidean_alignment <- function(trials, target_R = NULL) {
 
   mat_pow <- function(A, p) {
     E <- eigen((A + t(A)) / 2, symmetric = TRUE)
-    E$vectors %*% diag((pmax(E$values, 1e-12))^p) %*% t(E$vectors)
+    E$vectors %*% diag((pmax(E$values, 1e-12 * .unit_scale(A)))^p) %*% t(E$vectors)
   }
   Rm12 <- mat_pow(R, -0.5)
   L <- if (is.null(target_R)) diag(nrow(R)) else mat_pow(target_R, 0.5)
@@ -211,7 +211,12 @@ proxy_a_distance <- function(Xs, Xt, folds = 5, ridge = 1e-3, seed = 0) {
   })
 
   # --- helpers: standardize & ridge-LDA ---
-  std_fit   <- function(A) list(mu = colMeans(A), sd = pmax(apply(A, 2, sd), 1e-8))
+  std_fit   <- function(A) {
+    s <- apply(A, 2, sd)
+    # Relative to the largest one when all are small, as for EEG in volts.
+    largest <- min(1, max(s))
+    list(mu = colMeans(A), sd = pmax(s, 1e-8 * if (isTRUE(largest > 0)) largest else 1))
+  }
   std_apply <- function(A, s) sweep(sweep(A, 2, s$mu, "-"), 2, s$sd, "/")
 
   lda_fit <- function(A, yy, ridge = 1e-3) {
@@ -466,11 +471,14 @@ plot_data_comparison <- function(source_data, target_data,
 #'
 #' @description
 #' \code{ph_init} initializes the internal state for the Page–Hinkley change
-#' detection test with exponential moving average.
+#' detection test. The detector reports an increase of the mean. Pass \code{-x}
+#' to detect a decrease. After an alarm, call \code{ph_init()} again to start over.
 #'
-#' @param delta Insensitivity parameter for mean deviation.
-#' @param lambda Detection threshold.
-#' @param alpha Exponential moving average factor for the mean.
+#' @param delta Increase to tolerate, in units of the observations.
+#' @param lambda Detection threshold, in units of the observations.
+#' @param alpha Weight of the past in the mean. The mean is the plain average of
+#'   the first \code{1 / (1 - alpha)} observations and then forgets old ones.
+#'   With 1 it stays the plain average.
 #'
 #' @return List state to be passed to \code{\link{ph_update}}.
 #'
@@ -480,7 +488,7 @@ plot_data_comparison <- function(source_data, target_data,
 #' @export
 #'
 ph_init <- function(delta = 0.005, lambda = 50, alpha = 0.999) {
-  list(mean = 0, cum = 0, min_cum = 0,
+  list(count = 0, mean = 0, cum = 0, min_cum = 0,
        delta = delta, lambda = lambda,
        alpha = alpha)
 }
@@ -506,7 +514,12 @@ ph_init <- function(delta = 0.005, lambda = 50, alpha = 0.999) {
 #' @export
 #'
 ph_update <- function(state, x) {
-  state$mean <- state$alpha * state$mean + (1 - state$alpha) * x
+  # Averaging the first observations keeps the level of the stream itself from
+  # counting as a change. A mean that starts at 0 needs thousands of
+  # observations to reach the level.
+  state$count <- state$count + 1
+  step <- max(1 / state$count, 1 - state$alpha)
+  state$mean <- state$mean + step * (x - state$mean)
   state$cum  <- state$cum + (x - state$mean - state$delta)
   state$min_cum <- min(state$min_cum, state$cum)
   changed <- (state$cum - state$min_cum) > state$lambda

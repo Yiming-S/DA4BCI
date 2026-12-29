@@ -229,3 +229,42 @@ test_that("Utils reference values for cross-language validation", {
   }
   expect_true(is.logical(out$change))
 })
+
+first_alarm <- function(stream, ...) {
+  s <- ph_init(...)
+  for (i in seq_along(stream)) {
+    out <- ph_update(s, stream[i])
+    s <- out$state
+    if (out$change) return(i)
+  }
+  NA_integer_
+}
+
+test_that("the level of a stationary stream is not a change", {
+  # The mean used to start at 0, so any stream above 0 raised an alarm.
+  for (level in c(1, 10, 1e4)) expect_identical(first_alarm(rep(level, 500)), NA_integer_)
+  set.seed(3)
+  expect_identical(first_alarm(5 + rnorm(500, sd = 0.1)), NA_integer_)
+})
+
+test_that("the detection delay does not depend on the level", {
+  set.seed(4)
+  jump <- rnorm(400, sd = 0.1) + 3 * (seq_len(400) > 300)
+  at_zero <- first_alarm(jump)
+  expect_gt(at_zero, 300)
+  expect_lte(at_zero, 330)
+  expect_identical(first_alarm(jump + 20), at_zero)
+})
+
+test_that("the Page-Hinkley mean is a running mean, then forgets", {
+  set.seed(5)
+  x <- rnorm(40, 3)
+  s <- ph_init(alpha = 0.9)
+  means <- numeric(40)
+  for (i in seq_along(x)) {
+    s <- ph_update(s, x[i])$state
+    means[i] <- s$mean
+  }
+  expect_equal(means[1:10], cumsum(x)[1:10] / 1:10)
+  expect_equal(means[21], 0.9 * means[20] + 0.1 * x[21])
+})

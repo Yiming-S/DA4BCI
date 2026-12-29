@@ -108,6 +108,15 @@ LW_covariance <- function(x) {
 
 
 
+# Mean eigenvalue of A, at most 1, to scale absolute tolerances. EEG in volts
+# has variances near 1e-10, far below tolerances that suit microvolts or
+# standardized features.
+.unit_scale <- function(A) {
+  scale <- mean(diag(as.matrix(A)))
+  if (is.finite(scale) && scale > 0 && scale < 1) scale else 1
+}
+
+
 #' Matrix Power for Symmetric Positive Definite Matrices
 #'
 #' @description
@@ -122,7 +131,9 @@ LW_covariance <- function(x) {
 #' @param verbose If \code{TRUE}, report numerical fallback steps.
 #'
 #' @details
-#' The spectral calculation floors eigenvalues at \code{eig_eps}.
+#' The spectral calculation floors eigenvalues at \code{eig_eps}. This floor and
+#' \code{ridge_eps} are multiplied by the mean eigenvalue of \code{A} when it is
+#' below 1, so the unit of the data does not matter.
 #' Powers 1, 0 and -1 use shortcuts when available.
 #'
 #' @return Numeric (p × p) matrix \eqn{A^{\mathrm{pow}}}.
@@ -158,8 +169,11 @@ matrix_power <- function(A, pow, eig_eps   = 1e-6,
     if (verbose) message("[matrix_power] Cholesky failed (Non-PD), fallback to spectral.")
   }
 
+  scale   <- .unit_scale(A)
+  eig_eps <- eig_eps * scale
+
   # Spectral decomposition with iterative ridge
-  ridge  <- ridge_eps
+  ridge  <- ridge_eps * scale
   eig_ok <- FALSE
   ee     <- NULL
 
@@ -205,6 +219,8 @@ matrix_power <- function(A, pow, eig_eps   = 1e-6,
 #' @param cov_matrices 3D array (p × p × m) or list of (p × p) SPD matrices.
 #' @param max_iterations Integer maximum iterations. Default \code{500}.
 #' @param epsilon Convergence tolerance on Frobenius norm. Default \code{1e-5}.
+#'   It is multiplied by the mean eigenvalue when this is below 1, as for
+#'   covariances of EEG in volts.
 #'
 #' @details
 #' Initializes with elementwise mean; iterates by mapping each matrix to the tangent
@@ -225,6 +241,7 @@ riemannian_mean <- function(cov_matrices, max_iterations = 500,
   # Step 1: Initialize the Riemannian mean
   # Use the element-wise mean of the covariance matrices as the initial estimate
   P_omega <- rowMeans(cov_matrices, dims = 2L)
+  tolerance <- epsilon * .unit_scale(P_omega)
 
   # Step 2: Iterate to refine the Riemannian mean
   for (iteration in 1:max_iterations) {
@@ -257,7 +274,7 @@ riemannian_mean <- function(cov_matrices, max_iterations = 500,
 
     # Step 2.4: Check for convergence
     # Convergence is measured by the Frobenius norm of the product of P_omega and S
-    if (sqrt(sum(PS * t(PS))) < epsilon) break
+    if (sqrt(sum(PS * t(PS))) < tolerance) break
   }
 
   # Step 3: Return the Riemannian mean

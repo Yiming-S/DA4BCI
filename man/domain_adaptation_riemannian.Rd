@@ -7,7 +7,7 @@
 domain_adaptation_riemannian(
   source_data,
   target_data,
-  ridge = 1e-06,
+  ridge = NULL,
   pinv_tol = 1e-10
 )
 }
@@ -18,7 +18,9 @@ correspond to observations and columns to features.}
 \item{target_data}{A numeric matrix representing the target domain, with the
 same number of columns as \code{source_data}.}
 
-\item{ridge}{Diagonal regularization added to each sample covariance.}
+\item{ridge}{Diagonal regularization added to each sample covariance. With
+\code{NULL}, the default, use 1e-6, multiplied by the mean variance of the
+domain when this is below 1. A number is used as given.}
 
 \item{pinv_tol}{Singular values at or below this threshold are omitted when
 computing a pseudoinverse if the regular inverse fails.}

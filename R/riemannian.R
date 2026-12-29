@@ -11,7 +11,9 @@
 #'   correspond to observations and columns to features.
 #' @param target_data A numeric matrix representing the target domain, with the
 #'   same number of columns as \code{source_data}.
-#' @param ridge Diagonal regularization added to each sample covariance.
+#' @param ridge Diagonal regularization added to each sample covariance. With
+#'   \code{NULL}, the default, use 1e-6, multiplied by the mean variance of the
+#'   domain when this is below 1. A number is used as given.
 #' @param pinv_tol Singular values at or below this threshold are omitted when
 #'   computing a pseudoinverse if the regular inverse fails.
 #'
@@ -52,13 +54,17 @@
 #' @export
 domain_adaptation_riemannian <- function(source_data,
                                          target_data,
-                                         ridge = 1e-6,
+                                         ridge = NULL,
                                          pinv_tol = 1e-10) {
 
 
   ## 1. Covariance with ridge regularisation
-  C_source <- cov(source_data) + diag(ridge, ncol(source_data))
-  C_target <- cov(target_data) + diag(ridge, ncol(target_data))
+  regularized_cov <- function(x) {
+    C <- cov(x)
+    C + diag(if (is.null(ridge)) 1e-6 * .unit_scale(C) else ridge, ncol(x))
+  }
+  C_source <- regularized_cov(source_data)
+  C_target <- regularized_cov(target_data)
 
 
   ## 2. Invert C_source

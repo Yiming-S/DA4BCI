@@ -119,7 +119,7 @@ Call `domain_adaptation()` with the argument shown below. Here `p` is the input 
 
 | Method | Argument | When to use it | Source labels | Target transformed | Columns |
 | --- | --- | --- | --- | --- | --- |
-| Correlation Alignment | `coral` | Variances or correlations change | No | No | p |
+| Correlation Alignment | `coral` | Means, variances or correlations change | No | No | p |
 | Subspace Alignment | `sa` | Principal directions change | No | Yes | Up to k |
 | Transfer Component Analysis | `tca` | Learn shared kernel components | No | Yes | Up to k |
 | Maximum Independence Domain Adaptation | `mida` | Control dependence on domain identity | No | Yes | Up to k |

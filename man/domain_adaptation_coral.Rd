@@ -4,7 +4,7 @@
 \alias{domain_adaptation_coral}
 \title{Correlation Alignment (CORAL)}
 \usage{
-domain_adaptation_coral(source_data, target_data, lambda = 1e-05)
+domain_adaptation_coral(source_data, target_data, lambda = NULL, center = TRUE)
 }
 \arguments{
 \item{source_data}{A numeric matrix representing the source domain, where rows
@@ -13,9 +13,15 @@ correspond to observations and columns to features.}
 \item{target_data}{A numeric matrix representing the target domain, with the
 same number of columns as \code{source_data}.}
 
-\item{lambda}{A small positive scalar (default = 1e-5) added to the diagonal of
-both source and target covariance matrices to stabilize their inverses in
-high-dimensional or limited-sample cases.}
+\item{lambda}{A small positive scalar added to the diagonal of both source and
+target covariance matrices to stabilize their inverses in high-dimensional
+or limited-sample cases. With \code{NULL}, the default, use 1e-5, multiplied
+by the mean variance of the domain when this is below 1. A number is used
+as given.}
+
+\item{center}{If \code{TRUE}, map the centered source and add the target mean.
+With \code{FALSE} the map also multiplies the source mean, which can move
+the domains further apart. \code{FALSE} was the behavior up to version 0.2.0.}
 }
 \value{
 A list containing:
@@ -33,8 +39,9 @@ it using the target covariance matrix. This unsupervised procedure helps reduce
 domain shifts by matching second-order statistics (covariances) of the two datasets.
 }
 \details{
-Source rows are multiplied by \eqn{C_s^{-1/2} C_t^{1/2}}, where both roots
-are symmetric. The map is the identity when the two covariances agree.
+Centered source rows are multiplied by \eqn{C_s^{-1/2} C_t^{1/2}}, where both
+roots are symmetric, and the target mean is added. The map is the identity
+when the two covariances agree.
 }
 \examples{
 set.seed(123)

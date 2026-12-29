@@ -32,6 +32,22 @@
   example when most trials are identical.
 * CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these
   defaults. Recompute analyses that use them, including classification results.
+* CORAL now maps the centered source and adds the target mean, as PT and ART do.
+  Before, the covariance map also multiplied the source mean, which could move
+  the domains further apart. In the EEG tutorial the distance between the means
+  of S001R04 and S001R08 grew from 0.51 to 10.2. Pass `center = FALSE` to map
+  the uncentered source.
+* EEG in volts now gives the same results as microvolts in CORAL, ART,
+  `euclidean_alignment()`, the Riemannian distance of RD and the Mahalanobis
+  distance. The same holds for PAD with power in squared volts. Fixed
+  tolerances and ridges near 1e-6 swamped such small variances. They now scale
+  with the mean variance when it is below 1, and results for larger variances
+  are unchanged. Pass `lambda = 1e-5` to CORAL to use the earlier fixed value.
+  MIDA still needs rescaled features.
+* Page-Hinkley no longer reports the level of a stationary stream as a change.
+  The mean started at 0, so a constant stream of 10 raised an alarm after six
+  observations. It is now the plain average of the first `1 / (1 - alpha)`
+  observations and then forgets old ones as before.
 * MASS is no longer a dependency.
 
 # DA4BCI 0.2.0
