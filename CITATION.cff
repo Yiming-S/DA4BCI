@@ -1,8 +1,8 @@
 cff-version: 1.2.0
-message: "Please cite the archived R software release using the version DOI below."
+message: "Please cite the archived R software release and give the version that you used. The DOI below covers all versions."
 type: software
 title: "DA4BCI"
-abstract: "A unified R toolkit of ten domain-adaptation methods and distribution-shift metrics for aligning EEG feature distributions across BCI sessions and subjects."
+abstract: "A unified R toolkit of eleven domain-adaptation methods and distribution-shift metrics for aligning EEG feature distributions across BCI sessions and subjects."
 authors:
   - family-names: "Shen"
     given-names: "Yiming"
@@ -12,13 +12,8 @@ authors:
     given-names: "David"
     email: "david.degras@umb.edu"
     orcid: "https://orcid.org/0000-0002-7221-584X"
-version: "0.2.0"
-date-released: "2026-12-17"
-doi: "10.5281/zenodo.25343488"
-identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25343487"
-    description: "Zenodo concept DOI for all versions of DA4BCI."
+version: "0.3.0"
+doi: "10.5281/zenodo.25343487"
 repository-code: "https://github.com/Yiming-S/DA4BCI"
 url: "https://github.com/Yiming-S/DA4BCI"
 license: MIT

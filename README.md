@@ -1,14 +1,14 @@
-If you used version 0.2.0 of the R package, cite the archived release.
+If you used the R package, cite the archived release and give the version. This DOI covers all versions.
 
-> Shen, Y., & Degras, D. (2026). *DA4BCI* (v0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343488](https://doi.org/10.5281/zenodo.25343488)
+> Shen, Y., & Degras, D. (2026). *DA4BCI* (v0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343487](https://doi.org/10.5281/zenodo.25343487)
 
 # DA4BCI
 
-Version 0.2.0
+Version 0.3.0
 
 [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343487.svg)](https://doi.org/10.5281/zenodo.25343487) [![Tests](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml) [![R version](https://img.shields.io/badge/R-4.4.0%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md) [![Documentation](https://img.shields.io/badge/docs-R_reference-325570)](https://yiming-s.github.io/DA4BCI/reference/) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md)
 
-EEG features can shift across recording sessions or participants. **DA4BCI lets you compare 10 domain adaptation methods in R and measure how the distributions change.**
+EEG features can shift across recording sessions or participants. **DA4BCI lets you compare 11 domain adaptation methods in R and measure how the distributions change.**
 
 [Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python version](https://github.com/Yiming-S/DA4BCI-Python) · [Citation](#authors-and-citation)
 
@@ -153,11 +153,11 @@ Report issues with a minimal simulated example, input dimensions and package ver
 - [Yiming Shen](https://yimings.com.cn) (maintainer) · [ORCID](https://orcid.org/0009-0004-6282-3755) · sym0574@gmail.com
 - David Degras · david.degras@umb.edu
 
-If you used version 0.2.0 of the R package, cite the archived release.
+If you used the R package, cite the archived release and give the version. This DOI covers all versions.
 
-> Shen, Y., & Degras, D. (2026). *DA4BCI* (v0.2.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343488](https://doi.org/10.5281/zenodo.25343488)
+> Shen, Y., & Degras, D. (2026). *DA4BCI* (v0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343487](https://doi.org/10.5281/zenodo.25343487)
 
-[Version 0.2.0 on Zenodo](https://zenodo.org/records/25343488) · [All versions](https://doi.org/10.5281/zenodo.25343487) · [Citation metadata](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff)
+[All versions on Zenodo](https://doi.org/10.5281/zenodo.25343487) · [Citation metadata](https://github.com/Yiming-S/DA4BCI/blob/main/CITATION.cff)
 
 Run `citation("DA4BCI")` in R for the citation of your installed package.
 

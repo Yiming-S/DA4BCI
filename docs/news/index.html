@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">DA4BCI</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,22 +34,32 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="da4bci-development-version">DA4BCI (development version)<a class="anchor" aria-label="anchor" href="#da4bci-development-version"></a></h2>
-<ul><li>CORAL now uses the symmetric square roots of Sun et al. (2016). The earlier Cholesky factors matched the target covariance but also rotated the source, even for identical domains, and the result depended on the column order.</li>
+<h2 class="pkg-version" data-toc-text="0.3.0" id="da4bci-030">DA4BCI 0.3.0<a class="anchor" aria-label="anchor" href="#da4bci-030"></a></h2>
+<p>The version numbers of the R and Python packages are independent. Version 0.3.0 of the Python package does not yet match the mean in CORAL, and it lacks the fixes for EEG in volts and for Page-Hinkley described below.</p>
+<div class="section level3">
+<h3 id="changed-results-0-3-0">Changed results<a class="anchor" aria-label="anchor" href="#changed-results-0-3-0"></a></h3>
+<ul><li>CORAL and RD outputs change, as do TCA, MIDA and M3D outputs at the default settings. Recompute analyses that use them, including classification results.</li>
+<li>CORAL now uses the symmetric square roots of Sun et al. (2016). The earlier Cholesky factors matched the target covariance but also rotated the source, even for identical domains, and the result depended on the column order.</li>
+<li>CORAL now maps the centered source and adds the target mean, as PT and ART do. Before, the covariance map also multiplied the source mean, which could move the domains further apart. In the EEG tutorial the distance between the means of S001R04 and S001R08 grew from 0.51 to 10.2. Pass <code>center = FALSE</code> to map the uncentered source.</li>
 <li>RD pairs each source eigenvector with the nearer direction of its target eigenvector. Orienting each domain separately could reflect an axis after a small change in the data.</li>
 <li>TCA, MIDA and the first stage of M3D now default to the median input distance, <code>sigma_med(source_data, target_data)</code>, instead of <code>sigma = 1</code>. With many or widely spread features, a bandwidth of 1 leaves each trial similar only to itself, so the components lose the class information. Pass <code>sigma = 1</code> to reproduce earlier results.</li>
+<li>MIDA now penalizes dependence on the domain by default (<code>max = FALSE</code>), the objective of Yan et al. (2018). The earlier default rewarded dependence, so the domains stayed apart. Pass <code>max = TRUE</code> to reproduce earlier results.</li>
 <li>The second stage of M3D now keeps as many components as the first unless you set its <code>k</code>. The earlier default of 10 could discard the class information when the first stage kept more than 10.</li>
 <li>The automatic component count of the first stage of M3D now stays below the number of trials in each domain when the second stage is SA. With 30 or fewer source or target trials, SA had to discard components, and the class information could be lost. Results with more trials in both domains are unchanged for the default <code>max_dim = 30</code>. A <code>k</code> that you set is used as given.</li>
-<li>MIDA now penalizes dependence on the domain by default (<code>max = FALSE</code>), the objective of Yan et al. (2018). The earlier default rewarded dependence, so the domains stayed apart. Pass <code>max = TRUE</code> to reproduce earlier results.</li>
-<li>New method <code>lsc</code>, label-shift centering. It removes the mean of each domain, corrected for the class proportions of the target, which it estimates without target labels. It needs <code>source_labels</code>. In a benchmark on nine EEG datasets it helped only participants with well separated classes.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<ul><li>New method <code>lsc</code>, label-shift centering. It removes the mean of each domain, corrected for the class proportions of the target, which it estimates without target labels. It needs <code>source_labels</code>. In a benchmark on nine EEG datasets it helped only participants with well separated classes.</li>
 <li>New functions <code><a href="../reference/recenter_init.html">recenter_init()</a></code> and <code><a href="../reference/recenter_update.html">recenter_update()</a></code> recenter feature vectors or covariance matrices one trial at a time, for online decoding.</li>
-<li>TCA and MIDA stop when the data give no usable default bandwidth, for example when most trials are identical.</li>
-<li>CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these defaults. Recompute analyses that use them, including classification results.</li>
-<li>CORAL now maps the centered source and adds the target mean, as PT and ART do. Before, the covariance map also multiplied the source mean, which could move the domains further apart. In the EEG tutorial the distance between the means of S001R04 and S001R08 grew from 0.51 to 10.2. Pass <code>center = FALSE</code> to map the uncentered source.</li>
-<li>EEG in volts now gives the same results as microvolts in CORAL, ART, <code><a href="../reference/euclidean_alignment.html">euclidean_alignment()</a></code>, the Riemannian distance of RD and the Mahalanobis distance. The same holds for PAD with power in squared volts. Fixed tolerances and ridges near 1e-6 swamped such small variances. They now scale with the mean variance when it is below 1, and results for larger variances are unchanged. Pass <code>lambda = 1e-5</code> to CORAL to use the earlier fixed value. MIDA still needs rescaled features.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-0-3-0">Fixes<a class="anchor" aria-label="anchor" href="#fixes-0-3-0"></a></h3>
+<ul><li>EEG in volts now gives the same results as microvolts in CORAL, ART, <code><a href="../reference/euclidean_alignment.html">euclidean_alignment()</a></code>, the Riemannian distance of RD and the Mahalanobis distance. The same holds for PAD with power in squared volts. Fixed tolerances and ridges near 1e-6 swamped such small variances. They now scale with the mean variance when it is below 1, and results for larger variances are unchanged. Pass <code>lambda = 1e-5</code> to CORAL to use the earlier fixed value. MIDA still needs rescaled features.</li>
 <li>Page-Hinkley no longer reports the level of a stationary stream as a change. The mean started at 0, so a constant stream of 10 raised an alarm after six observations. It is now the plain average of the first <code>1 / (1 - alpha)</code> observations and then forgets old ones as before.</li>
+<li>TCA and MIDA stop when the data give no usable default bandwidth, for example when most trials are identical.</li>
 <li>MASS is no longer a dependency.</li>
 </ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="da4bci-020">DA4BCI 0.2.0<a class="anchor" aria-label="anchor" href="#da4bci-020"></a></h2>
 <ul><li>The supported R version now starts at 4.4.0 to match current MASS builds.</li>
