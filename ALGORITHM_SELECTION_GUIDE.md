@@ -12,10 +12,10 @@ in the same column order. Compare with an unadapted baseline on held-out
 labels. Only use target features available at the time of adaptation.
 
 CORAL targets covariance. A shift in the mean alone requires a separate
-centering step or a method that also adjusts the mean. For MIDA, set
-`control = list(max = FALSE)` in R or `control={"max": False}` in Python
-to penalize domain dependence. The default preserves the historical mode
-that emphasizes dependence. TCA and MIDA default to the median distance between
+centering step or a method that also adjusts the mean. MIDA penalizes domain
+dependence by default. Versions up to 0.2.0 rewarded it unless you set
+`control = list(max = FALSE)` in R or `control={"max": False}` in Python.
+TCA and MIDA default to the median distance between
 input trials as the kernel bandwidth. Set it explicitly when comparing results.
 MIDA also depends on the units of the features, so rescale features that are
 much smaller than 1, such as EEG in volts.

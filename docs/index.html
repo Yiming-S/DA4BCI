@@ -249,7 +249,7 @@
 </table>
 <ul>
 <li>M3D takes <code>control = list(source_labels = y)</code> with one label per source observation.</li>
-<li>MIDA emphasizes domain dependence by default. To penalize it, use <code>control = list(max = FALSE)</code>.</li>
+<li>MIDA penalizes dependence on the domain by default. To reward it instead, use <code>control = list(max = TRUE)</code>, the default up to version 0.2.0.</li>
 <li>For OT, check <code>converged</code> and <code>residual</code> before using the output. The selected regularization is returned as <code>epsilon</code>.</li>
 </ul>
 </div>

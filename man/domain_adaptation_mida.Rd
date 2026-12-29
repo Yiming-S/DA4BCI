@@ -2,7 +2,7 @@
 % Please edit documentation in R/mida.R
 \name{domain_adaptation_mida}
 \alias{domain_adaptation_mida}
-\title{Maximum/Minimum Independence Domain Adaptation (MIDA)}
+\title{Maximum Independence Domain Adaptation (MIDA)}
 \usage{
 domain_adaptation_mida(
   source_data,
@@ -10,7 +10,7 @@ domain_adaptation_mida(
   k = 10,
   sigma = NULL,
   mu = 0.1,
-  max = TRUE
+  max = FALSE
 )
 }
 \arguments{
@@ -31,7 +31,8 @@ domain column, so rescale features that are much smaller than 1.}
 \item{mu}{Positive weight on projected variance (default = 0.1).}
 
 \item{max}{A logical indicating whether to maximize (\code{TRUE}) or minimize
-(\code{FALSE}) the domain dependence. Default is \code{TRUE}.}
+(\code{FALSE}) the domain dependence. Default is \code{FALSE}. It was
+\code{TRUE} up to version 0.2.0.}
 }
 \value{
 A list containing:
@@ -44,30 +45,30 @@ A list containing:
 \description{
 The \code{domain_adaptation_mida} function augments source and target data with
 domain labels (0 for source, 1 for target) and applies a kernel-based approach
-(via HSIC) to either \emph{maximize} or \emph{minimize} the dependence between
-the feature space and these domain labels. By setting \code{max = TRUE} or
-\code{max = FALSE}, one can highlight or suppress domain-specific differences.
+(via HSIC) to \emph{minimize} the dependence between the feature space and
+these domain labels, which suppresses domain-specific differences. Setting
+\code{max = TRUE} \emph{maximizes} the dependence and highlights them.
 }
 \details{
 The augmented features use an RBF kernel K. The domain kernel D is 1 for
 observations from the same domain and 0 otherwise. With centering matrix H,
-\code{max = FALSE} uses the leading eigenvectors of
+the default \code{max = FALSE} uses the leading eigenvectors of
 \eqn{K(\mu H - HDH)K}, the independence objective in Eq. (7) of Yan et al.
-The default \code{max = TRUE} retains the package's dependence-seeking
-mode and uses the opposite sign for the domain term.
+With \code{max = TRUE}, the domain term has the opposite sign and the
+components seek dependence.
 }
 \examples{
 set.seed(123)
 src <- matrix(rnorm(100), nrow = 20, ncol = 5)
 tgt <- matrix(rnorm(100, mean = 3), nrow = 20, ncol = 5)
 
+# Minimize domain dependence (default)
+res_mida <- domain_adaptation_mida(src, tgt, k = 3, mu = 0.1)
+aligned_src <- res_mida$weighted_source_data
+
 # Maximize domain dependence
 res_mida_max <- domain_adaptation_mida(src, tgt, k = 3, mu = 0.1, max = TRUE)
 aligned_src_max <- res_mida_max$weighted_source_data
-
-# Minimize domain dependence
-res_mida_min <- domain_adaptation_mida(src, tgt, k = 3, mu = 0.1, max = FALSE)
-aligned_src_min <- res_mida_min$weighted_source_data
 
 }
 \references{
