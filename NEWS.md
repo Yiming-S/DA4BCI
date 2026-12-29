@@ -14,6 +14,11 @@
 * The second stage of M3D now keeps as many components as the first unless you
   set its `k`. The earlier default of 10 could discard the class information
   when the first stage kept more than 10.
+* The automatic component count of the first stage of M3D now stays below the
+  number of trials in each domain when the second stage is SA. With 30 or fewer
+  source or target trials, SA had to discard components, and the class
+  information could be lost. Results with more trials in both domains are
+  unchanged for the default `max_dim = 30`. A `k` that you set is used as given.
 * TCA and MIDA stop when the data give no usable default bandwidth, for
   example when most trials are identical.
 * CORAL and RD outputs change, as do TCA, MIDA and M3D outputs that used these

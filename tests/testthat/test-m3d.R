@@ -117,3 +117,53 @@ test_that("M3D stage 2 keeps every stage 1 component by default", {
   limited <- run(stage2 = list(method = "sa", control = list(k = 10)))
   expect_gt(max(abs(limited - default)), 1e-3)
 })
+
+# Two separated classes in many features, with a mean shift in the target.
+few_trials <- function(n_s, n_t, p = 50) {
+  label <- rep_len(c(-1, 1), n_s)
+  truth <- rep_len(c(-1, 1), n_t)
+  shift <- rep(c(1.5, 0), c(5, p - 5))
+  list(src = matrix(rnorm(n_s * p), n_s) + outer(label, shift), label = label,
+       tgt = matrix(rnorm(n_t * p, mean = 1), n_t) + outer(truth, shift), truth = truth)
+}
+tca_stage <- function(k) list(method = "tca", control = list(k = k))
+
+test_that("M3D stage 1 fits the smaller domain by default", {
+  set.seed(7)
+  for (n in list(c(80, 10), c(10, 80), c(80, 2))) {
+    d <- few_trials(n[1], n[2])
+    default <- domain_adaptation_m3d(d$src, d$label, d$tgt)
+    expect_identical(dim(default$target_data), as.integer(c(n[2], min(n) - 1)))
+    expect_identical(
+      domain_adaptation_m3d(d$src, d$label, d$tgt, stage1 = tca_stage(min(n) - 1)),
+      default)
+  }
+})
+
+test_that("the limit on M3D stage 1 applies only to the SA default", {
+  set.seed(8)
+  d <- few_trials(80, 10)
+  # A requested k is kept, and CORAL has no such limit.
+  requested <- domain_adaptation_m3d(d$src, d$label, d$tgt, stage1 = tca_stage(20))
+  coral <- domain_adaptation_m3d(d$src, d$label, d$tgt, max_dim = 20,
+                                 stage2 = list(method = "coral", control = list()))
+  expect_identical(dim(requested$target_data), c(10L, 20L))
+  expect_identical(dim(coral$target_data), c(10L, 20L))
+  # With more than max_dim trials in each domain, max_dim is the limit.
+  d <- few_trials(80, 31)
+  expect_identical(dim(domain_adaptation_m3d(d$src, d$label, d$tgt)$target_data),
+                   c(31L, 30L))
+})
+
+test_that("M3D keeps class information with few target trials", {
+  set.seed(9)
+  score <- function(n_t) {
+    d <- few_trials(80, n_t)
+    fit <- domain_adaptation_m3d(d$src, d$label, d$tgt)
+    z <- cbind(1, fit$weighted_source_data)
+    weight <- solve(crossprod(z) + 1e-6 * diag(ncol(z)), crossprod(z, d$label))
+    mean(sign(cbind(1, fit$target_data) %*% weight) == d$truth)
+  }
+  # With 30 components the accuracy stays below 0.5.
+  for (n_t in c(10, 20)) expect_gt(mean(replicate(10, score(n_t))), 0.9)
+})
