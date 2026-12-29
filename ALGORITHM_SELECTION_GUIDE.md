@@ -28,7 +28,7 @@ much smaller than 1, such as EEG in volts.
 | Subspace shift | Principal directions differ across sessions or subjects | `SA`, `TCA` | `GFK`, `MIDA` |
 | Nonlinear sample-geometry shift | Clusters bend, split, or move in ways that linear transforms do not capture well | `OT` | `MIDA`, `TCA` |
 | Mixed shift with class structure | Both marginal and class-conditional alignment matter | `TCA`, `PT`, `ART` | `M3D` |
-| Label prior shift | Class proportions change but class-conditional structure is mostly stable | `label_shift_em()` | Combine with a feature alignment method if needed |
+| Label prior shift | Class proportions change but class-conditional structure is mostly stable | `label_shift_em()` | `LSC` if the feature means also differ |
 | Covariate shift with training reweighting | Source samples are still useful but need importance weighting | `kmm_weights()` | Combine with a base classifier or a feature alignment method |
 
 ## Choose by data representation
@@ -45,6 +45,7 @@ with rows as samples and columns as features:
 - `GFK`: smooth interpolation between source and target subspaces.
 - `OT`: sample-level geometric matching.
 - `M3D`: multi-stage, class-aware refinement when source labels are available.
+- `LSC`: centering that allows for different class proportions in the target.
 
 ### 2. Covariance-aware or SPD-oriented EEG features
 
@@ -66,6 +67,8 @@ useful entry point is usually not a main DA method yet. First consider:
 
 - `euclidean_alignment()`: align trials before feature extraction, covariance
   estimation, or downstream adaptation.
+- `recenter_init()` and `recenter_update()`: recenter trial covariance matrices
+  one at a time when you decode online.
 
 In practice, a common workflow is:
 
@@ -87,6 +90,7 @@ In practice, a common workflow is:
 | `ART` | No | No | Unsupervised SPD transport |
 | `OT` | No | No | Unsupervised sample transport |
 | `M3D` | Yes | Yes | Requires `source_labels` and iteratively updates target pseudo-labels |
+| `LSC` | Yes | No | Requires `source_labels` and estimates the target class proportions |
 | `label_shift_em()` | Indirectly | Yes | Adjusts priors using source-model posteriors on target data |
 | `kmm_weights()` | No | No | Reweights source samples under covariate shift |
 
@@ -116,6 +120,7 @@ In practice, a common workflow is:
 | `ART` | SPD-geometry alignment with shrinkage | Robust covariance transport with shrinkage and geometry tools | Covariance geometry is meaningful and estimable | Can underperform if the data are not well summarized by covariances | Medium | High priority for EEG covariance |
 | `OT` | Nonlinear sample geometry or multimodal mismatch | Matches samples directly rather than only moments or subspaces | The chosen transport cost reflects meaningful similarity | Sensitive to cost scaling and regularization; can over-smooth | High | Use after simple baselines |
 | `M3D` | Complex mixed shift with class-aware refinement | Most expressive method in the package | Source labels are reliable and pseudo-labels stabilize | Error amplification, heavier tuning, higher variance | High | Last-stage or rescue option |
+| `LSC` | Mean shift with other class proportions in the target | Keeps class information that centering removes | Classes are well separated and keep their arrangement | Same result as centering when classes overlap | Low | Use instead of centering when the target is imbalanced |
 
 ## Helper tools that are not main DA entry points
 
@@ -125,6 +130,7 @@ rather than primary domain adaptation algorithms:
 - `kmm_weights()`: importance weighting for covariate shift.
 - `label_shift_em()`: prior correction for label shift.
 - `euclidean_alignment()`: trial-level alignment before feature extraction.
+- `recenter_update()`: trial-by-trial recentering for online decoding.
 
 They are best used as part of a larger workflow, not as direct replacements for
 the main methods in `domain_adaptation()`.

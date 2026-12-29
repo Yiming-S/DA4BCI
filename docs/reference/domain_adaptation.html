@@ -4,13 +4,13 @@ particularly in EEG-based scenarios. Users can choose among TCA (Transfer Compon
 Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
 ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
-or M3D (Manifold-based Multi-step Domain Adaptation).
+M3D (Manifold-based Multi-step Domain Adaptation), or LSC (Label-Shift Centering).
 The method-specific parameters are passed via the control list."><meta property="og:description" content="Provides a single entry point to apply one of several domain adaptation techniques,
 particularly in EEG-based scenarios. Users can choose among TCA (Transfer Component
 Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
 ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
-or M3D (Manifold-based Multi-step Domain Adaptation).
+M3D (Manifold-based Multi-step Domain Adaptation), or LSC (Label-Shift Centering).
 The method-specific parameters are passed via the control list."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -52,7 +52,7 @@ particularly in EEG-based scenarios. Users can choose among TCA (Transfer Compon
 Analysis), SA (Subspace Alignment), MIDA (Maximum Independence Domain Adaptation),
 RD (Riemannian Distance), CORAL (Correlation Alignment), GFK (Geodesic Flow Kernel),
 ART (Aligned Riemannian Transport), PT (Parallel Transport), OT (Optimal Transport),
-or M3D (Manifold-based Multi-step Domain Adaptation).
+M3D (Manifold-based Multi-step Domain Adaptation), or LSC (Label-Shift Centering).
 The method-specific parameters are passed via the <code>control</code> list.</p>
     </div>
 
@@ -78,7 +78,8 @@ the same number of columns as <code>source_data</code>.</p></dd>
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>A character string specifying the chosen domain adaptation method. Valid
 choices are <code>"tca"</code>, <code>"sa"</code>, <code>"mida"</code>, <code>"rd"</code>, <code>"coral"</code>,
-<code>"gfk"</code>, <code>"art"</code>, <code>"pt"</code>, <code>"ot"</code>, or <code>"m3d"</code>. Defaults to <code>"sa"</code>.</p></dd>
+<code>"gfk"</code>, <code>"art"</code>, <code>"pt"</code>, <code>"ot"</code>, <code>"m3d"</code>,
+or <code>"lsc"</code>. Defaults to <code>"sa"</code>.</p></dd>
 
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
@@ -94,6 +95,8 @@ choices are <code>"tca"</code>, <code>"sa"</code>, <code>"mida"</code>, <code>"r
 <li><p><code>m3d</code>: <code>source_labels</code>, <code>stage1</code>, <code>stage2</code>,
 <code>l_iter</code>, <code>lambda_ridge</code>, <code>eta_kernel</code>,
 <code>label_offset</code>, <code>expl_var</code>, <code>max_dim</code></p></li>
+<li><p><code>lsc</code>: <code>source_labels</code>, <code>prior_strength</code>, <code>maxit</code>,
+<code>tol</code></p></li>
 </ul></dd>
 
 </dl></div>
@@ -114,6 +117,10 @@ choices are <code>"tca"</code>, <code>"sa"</code>, <code>"mida"</code>, <code>"r
 <dt><code>converged</code>, <code>residual</code></dt>
 <dd><p>(OT) Whether the transport plan
 met the marginal tolerance and the final maximum absolute marginal error.</p></dd>
+
+<dt><code>classes</code>, <code>target_priors</code>, <code>converged</code></dt>
+<dd><p>(LSC) The class
+labels, their estimated target proportions and whether the fit converged.</p></dd>
 
 
 </dl></div>
@@ -160,6 +167,10 @@ using an entropy-regularized transport plan.</p></dd>
 <dd><p>Manifold-based multi-step Domain adaptation with Dynamic
 distribution: two-stage alignment followed by iterative kernel refinement.</p></dd>
 
+<dt><strong>LSC</strong></dt>
+<dd><p>Label-Shift Centering: removes each domain's mean, corrected
+for the estimated class proportions of the target.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -180,7 +191,8 @@ distribution: two-stage alignment followed by iterative kernel refinement.</p></
 <code><a href="domain_adaptation_mida.html">domain_adaptation_mida</a></code>, <code><a href="domain_adaptation_riemannian.html">domain_adaptation_riemannian</a></code>,
 <code><a href="domain_adaptation_coral.html">domain_adaptation_coral</a></code>, <code><a href="domain_adaptation_gfk.html">domain_adaptation_gfk</a></code>,
 <code><a href="domain_adaptation_art.html">domain_adaptation_art</a></code>, <code><a href="domain_adaptation_pt.html">domain_adaptation_pt</a></code>,
-<code><a href="domain_adaptation_m3d.html">domain_adaptation_m3d</a></code>, <code><a href="domain_adaptation_ot.html">domain_adaptation_ot</a></code></p></div>
+<code><a href="domain_adaptation_m3d.html">domain_adaptation_m3d</a></code>, <code><a href="domain_adaptation_ot.html">domain_adaptation_ot</a></code>,
+<code><a href="domain_adaptation_lsc.html">domain_adaptation_lsc</a></code></p></div>
     </div>
 
     <div class="section level2">

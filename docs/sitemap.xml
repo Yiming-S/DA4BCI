@@ -20,6 +20,7 @@
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_art.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_coral.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_gfk.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_lsc.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_m3d.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_mida.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/domain_adaptation_ot.html</loc></url>
@@ -41,6 +42,8 @@
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/plot_data_comparison.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/proxy_a_distance.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/rbf_kernel.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/reference/recenter_init.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/reference/recenter_update.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/riemannian_mean.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/sigma_med.html</loc></url>
 </urlset>

@@ -80,7 +80,8 @@
 </tr><tr><td>Label prior shift</td>
 <td>Class proportions change but class-conditional structure is mostly stable</td>
 <td><code><a href="reference/label_shift_em.html">label_shift_em()</a></code></td>
-<td>Combine with a feature alignment method if needed</td>
+<td>
+<code>LSC</code> if the feature means also differ</td>
 </tr><tr><td>Covariate shift with training reweighting</td>
 <td>Source samples are still useful but need importance weighting</td>
 <td><code><a href="reference/kmm_weights.html">kmm_weights()</a></code></td>
@@ -105,6 +106,8 @@
 <code>OT</code>: sample-level geometric matching.</li>
 <li>
 <code>M3D</code>: multi-stage, class-aware refinement when source labels are available.</li>
+<li>
+<code>LSC</code>: centering that allows for different class proportions in the target.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="id_2-covariance-aware-or-spd-oriented-eeg-features">2. Covariance-aware or SPD-oriented EEG features<a class="anchor" aria-label="anchor" href="#id_2-covariance-aware-or-spd-oriented-eeg-features"></a></h3>
@@ -122,6 +125,8 @@
 <p>If your data are still stored as trials of shape channels x time, the most useful entry point is usually not a main DA method yet. First consider:</p>
 <ul><li>
 <code><a href="reference/euclidean_alignment.html">euclidean_alignment()</a></code>: align trials before feature extraction, covariance estimation, or downstream adaptation.</li>
+<li>
+<code><a href="reference/recenter_init.html">recenter_init()</a></code> and <code><a href="reference/recenter_update.html">recenter_update()</a></code>: recenter trial covariance matrices one at a time when you decode online.</li>
 </ul><p>In practice, a common workflow is:</p>
 <ol style="list-style-type: decimal"><li>Apply trial-level alignment if needed.</li>
 <li>Extract features or covariance summaries.</li>
@@ -174,6 +179,10 @@
 <td>Yes</td>
 <td>Yes</td>
 <td>Requires <code>source_labels</code> and iteratively updates target pseudo-labels</td>
+</tr><tr><td><code>LSC</code></td>
+<td>Yes</td>
+<td>No</td>
+<td>Requires <code>source_labels</code> and estimates the target class proportions</td>
 </tr><tr><td><code><a href="reference/label_shift_em.html">label_shift_em()</a></code></td>
 <td>Indirectly</td>
 <td>Yes</td>
@@ -271,6 +280,13 @@
 <td>Error amplification, heavier tuning, higher variance</td>
 <td>High</td>
 <td>Last-stage or rescue option</td>
+</tr><tr><td><code>LSC</code></td>
+<td>Mean shift with other class proportions in the target</td>
+<td>Keeps class information that centering removes</td>
+<td>Classes are well separated and keep their arrangement</td>
+<td>Same result as centering when classes overlap</td>
+<td>Low</td>
+<td>Use instead of centering when the target is imbalanced</td>
 </tr></tbody></table></div>
 <div class="section level2">
 <h2 id="helper-tools-that-are-not-main-da-entry-points">Helper tools that are not main DA entry points<a class="anchor" aria-label="anchor" href="#helper-tools-that-are-not-main-da-entry-points"></a></h2>
@@ -281,6 +297,8 @@
 <code><a href="reference/label_shift_em.html">label_shift_em()</a></code>: prior correction for label shift.</li>
 <li>
 <code><a href="reference/euclidean_alignment.html">euclidean_alignment()</a></code>: trial-level alignment before feature extraction.</li>
+<li>
+<code><a href="reference/recenter_update.html">recenter_update()</a></code>: trial-by-trial recentering for online decoding.</li>
 </ul><p>They are best used as part of a larger workflow, not as direct replacements for the main methods in <code><a href="reference/domain_adaptation.html">domain_adaptation()</a></code>.</p>
 </div>
 <div class="section level2">

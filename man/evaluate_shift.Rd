@@ -40,6 +40,8 @@ Other domain-adaptation:
 \code{\link{euclidean_alignment}()},
 \code{\link{kmm_weights}()},
 \code{\link{label_shift_em}()},
-\code{\link{proxy_a_distance}()}
+\code{\link{proxy_a_distance}()},
+\code{\link{recenter_init}()},
+\code{\link{recenter_update}()}
 }
 \concept{domain-adaptation}

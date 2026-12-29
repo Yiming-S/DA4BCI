@@ -36,6 +36,10 @@ reference:
       - label_shift_em
       - ph_init
       - ph_update
+  - title: Online recentering
+    contents:
+      - recenter_init
+      - recenter_update
   - title: Matrix operations
     contents:
       - euclidean_alignment
