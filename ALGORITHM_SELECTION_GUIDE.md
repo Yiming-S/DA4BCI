@@ -1,9 +1,11 @@
-# Algorithm Selection Guide for DA4BCI
+# Choosing an EEG domain adaptation method in R
 
-This guide is meant to help you choose a domain adaptation method in `DA4BCI`
-based on the type of shift you expect, the way your EEG data are represented,
-and the amount of supervision you have. It is organized for practical use, not
-by paper chronology.
+Should you use CORAL or subspace alignment for a new EEG session? Compare
+11 methods in DA4BCI by the type of shift, the features and the labels available.
+
+For example, try CORAL if the variance of band power changes between sessions.
+If the main directions of variation rotate, try subspace alignment (SA).
+Neither method needs class labels from the new session.
 
 ## Start with the shift you expect
 

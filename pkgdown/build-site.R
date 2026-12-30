@@ -25,3 +25,14 @@ head_node <- xml2::xml_find_first(page, "//head")
 xml2::xml_remove(xml2::xml_find_all(head_node, "./link[@rel='canonical']"))
 xml2::xml_add_child(head_node, "link", rel = "canonical", href = home)
 xml2::write_html(page, index, options = character())
+
+# pkgdown uses the guide's heading as its title. Reuse the lead as its summary.
+guide <- "docs/ALGORITHM_SELECTION_GUIDE.html"
+page <- xml2::read_html(guide, options = c("RECOVER", "NOERROR", "NOWARNING"))
+description <- xml2::xml_text(xml2::xml_find_first(page, "(//main//p)[1]"), trim = TRUE)
+stopifnot(!is.na(description), nzchar(description))
+head_node <- xml2::xml_find_first(page, "//head")
+xml2::xml_remove(xml2::xml_find_all(head_node, "./meta[@name='description' or @property='og:description']"))
+xml2::xml_add_child(head_node, "meta", name = "description", content = description)
+xml2::xml_add_child(head_node, "meta", property = "og:description", content = description)
+xml2::write_html(page, guide, options = character())
