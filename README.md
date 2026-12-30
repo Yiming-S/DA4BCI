@@ -1,16 +1,12 @@
-If you used the R package, cite the archived release and give the version. This DOI covers all versions.
-
-> Shen, Y., & Degras, D. (2026). *DA4BCI* (v0.3.0) [Computer software]. Zenodo. [https://doi.org/10.5281/zenodo.25343487](https://doi.org/10.5281/zenodo.25343487)
-
 # DA4BCI
 
 Version 0.3.0
 
 [![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25343487.svg)](https://doi.org/10.5281/zenodo.25343487) [![Tests](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml) [![R version](https://img.shields.io/badge/R-4.4.0%2B-2557a7)](#installation) [![MIT license](https://img.shields.io/badge/license-MIT-13795b)](https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md) [![Documentation](https://img.shields.io/badge/docs-R_reference-325570)](https://yiming-s.github.io/DA4BCI/reference/) [![Compare R and Python](https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76)](https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md)
 
-EEG features can shift across recording sessions or participants. **DA4BCI lets you compare 11 domain adaptation methods in R and measure how the distributions change.**
+**DA4BCI is an R package for EEG domain adaptation in brain-computer interfaces (BCIs).** Compare 11 methods for aligning features across recording sessions or participants. Measure distribution shift before and after alignment with maximum mean discrepancy (MMD), energy distance or Wasserstein distance.
 
-[Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python version](https://github.com/Yiming-S/DA4BCI-Python) · [Citation](#authors-and-citation)
+[Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python documentation](https://yiming-s.github.io/DA4BCI-Python/) · [Citation](#authors-and-citation)
 
 ![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.](man/figures/da4bci-cover.svg)
 
@@ -84,19 +80,25 @@ dim(sa$weighted_source_data)
 dim(sa$target_data)
 ```
 
-## Working with EEG
+## Cross-session EEG decoding and cross-subject transfer
 
-For example, seven channels and two frequency bands give 14 features per trial. Train a classifier on the returned source features and their original labels. Predict on the returned target features. Keep target labels for scoring.
+Use a later session from the same participant or a recording from a different participant as the target. After alignment, train your classifier on the returned source features and their original labels. Predict on the paired target features and use target labels only for scoring.
 
-The [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) includes 45 trials from three recordings, a ridge LDA baseline, CORAL, SA and PT. After installing the package, run this command from a local copy of this repository. The included feature table works offline.
+### Motor imagery example
+
+The [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) uses 45 motor imagery trials from three [PhysioNet recordings](https://yiming-s.github.io/DA4BCI/DATA.html). Log power in two frequency bands across seven channels gives 14 features per trial. Compare ridge linear discriminant analysis (LDA) with and without CORAL, subspace alignment or parallel transport.
+
+After installing the package, run this command from a local copy of the repository. The included feature table works offline.
 
 ```sh
 Rscript --vanilla examples/eeg/tutorial.R
 ```
 
-The example uses an entire unlabeled target run during adaptation. For online use, restrict adaptation to observations available when making each prediction.
+This example uses the entire unlabeled target run during adaptation.
 
-### Decode trials as they arrive
+To fit a whitening model on training data and apply it unchanged to new EEG recordings, see [eegwhiten for R](https://yiming-s.github.io/eegwhiten/).
+
+### Online EEG decoding
 
 `recenter_update()` recenters one trial at a time from the current and earlier trials, without labels. It accepts a feature vector or a trial covariance matrix.
 
@@ -145,6 +147,8 @@ The install command above follows the default branch. To reproduce an analysis, 
 ## Development and support
 
 Clone this repository and open its root directory. Install `devtools`, then run `devtools::install_deps(dependencies = TRUE)` and `devtools::test()` in R.
+
+To rebuild the documentation and sitemap, install `pkgdown` and run `Rscript --vanilla pkgdown/build-site.R` from the repository root.
 
 Report issues with a minimal simulated example, input dimensions and package versions in [GitHub Issues](https://github.com/Yiming-S/DA4BCI/issues).
 

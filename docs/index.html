@@ -5,15 +5,15 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Domain Adaptation for Electroencephalography in Brain-Computer Interfaces • DA4BCI</title>
+<title>EEG domain adaptation in R • DA4BCI</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Domain Adaptation for Electroencephalography in Brain-Computer Interfaces">
-<meta name="description" content="Aligns electroencephalography (EEG) features across sessions or participants using eleven domain adaptation methods. A shared interface supports subspace, kernel, covariance and optimal transport methods. Distribution distances and diagnostic plots compare the source and target samples before and after alignment. Methods include transfer component analysis by Pan et al. (2011) &lt;doi:10.1109/TNN.2010.2091281&gt; and subspace alignment by Fernando et al. (2013) &lt;doi:10.1109/ICCV.2013.368&gt;.">
-<meta property="og:description" content="Aligns electroencephalography (EEG) features across sessions or participants using eleven domain adaptation methods. A shared interface supports subspace, kernel, covariance and optimal transport methods. Distribution distances and diagnostic plots compare the source and target samples before and after alignment. Methods include transfer component analysis by Pan et al. (2011) &lt;doi:10.1109/TNN.2010.2091281&gt; and subspace alignment by Fernando et al. (2013) &lt;doi:10.1109/ICCV.2013.368&gt;.">
-</head>
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="EEG domain adaptation in R">
+<meta name="description" content="Compare 11 methods for cross-session and cross-subject EEG domain adaptation in R. Align trial features and measure distribution shift with DA4BCI.">
+<meta property="og:description" content="Compare 11 methods for cross-session and cross-subject EEG domain adaptation in R. Align trial features and measure distribution shift with DA4BCI.">
+<link rel="canonical" href="https://yiming-s.github.io/DA4BCI/"></head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -47,17 +47,13 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><p>If you used the R package, cite the archived release and give the version. This DOI covers all versions.</p>
-<blockquote>
-<p>Shen, Y., &amp; Degras, D. (2026). <em>DA4BCI</em> (v0.3.0) [Computer software]. Zenodo. <a href="https://doi.org/10.5281/zenodo.25343487" class="external-link">https://doi.org/10.5281/zenodo.25343487</a></p>
-</blockquote>
-<div class="section level1">
+  <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="da4bci">DA4BCI<a class="anchor" aria-label="anchor" href="#da4bci"></a>
 </h1></div>
 <p>Version 0.3.0</p>
 <p><a href="https://doi.org/10.5281/zenodo.25343487" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25343487.svg" alt="Zenodo DOI"></a> <a href="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="Tests"></a> <a href="#installation"><img src="https://img.shields.io/badge/R-4.4.0%2B-2557a7" alt="R version"></a> <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-13795b" alt="MIT license"></a> <a href="https://yiming-s.github.io/DA4BCI/reference/"><img src="https://img.shields.io/badge/docs-R_reference-325570" alt="Documentation"></a> <a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link"><img src="https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76" alt="Compare R and Python"></a></p>
-<p>EEG features can shift across recording sessions or participants. <strong>DA4BCI lets you compare 11 domain adaptation methods in R and measure how the distributions change.</strong></p>
-<p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://github.com/Yiming-S/DA4BCI-Python" class="external-link">Python version</a> · <a href="#authors-and-citation">Citation</a></p>
+<p><strong>DA4BCI is an R package for EEG domain adaptation in brain-computer interfaces (BCIs).</strong> Compare 11 methods for aligning features across recording sessions or participants. Measure distribution shift before and after alignment with maximum mean discrepancy (MMD), energy distance or Wasserstein distance.</p>
+<p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://yiming-s.github.io/DA4BCI-Python/">Python documentation</a> · <a href="#authors-and-citation">Citation</a></p>
 <div class="float">
 <img src="reference/figures/da4bci-cover.svg" alt="CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058."><div class="figcaption">CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.</div>
 </div>
@@ -135,14 +131,20 @@
 </div>
 </div>
 <div class="section level2">
-<h2 id="working-with-eeg">Working with EEG<a class="anchor" aria-label="anchor" href="#working-with-eeg"></a>
+<h2 id="cross-session-eeg-decoding-and-cross-subject-transfer">Cross-session EEG decoding and cross-subject transfer<a class="anchor" aria-label="anchor" href="#cross-session-eeg-decoding-and-cross-subject-transfer"></a>
 </h2>
-<p>For example, seven channels and two frequency bands give 14 features per trial. Train a classifier on the returned source features and their original labels. Predict on the returned target features. Keep target labels for scoring.</p>
-<p>The <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> includes 45 trials from three recordings, a ridge LDA baseline, CORAL, SA and PT. After installing the package, run this command from a local copy of this repository. The included feature table works offline.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> examples/eeg/tutorial.R</span></code></pre></div>
-<p>The example uses an entire unlabeled target run during adaptation. For online use, restrict adaptation to observations available when making each prediction.</p>
+<p>Use a later session from the same participant or a recording from a different participant as the target. After alignment, train your classifier on the returned source features and their original labels. Predict on the paired target features and use target labels only for scoring.</p>
 <div class="section level3">
-<h3 id="decode-trials-as-they-arrive">Decode trials as they arrive<a class="anchor" aria-label="anchor" href="#decode-trials-as-they-arrive"></a>
+<h3 id="motor-imagery-example">Motor imagery example<a class="anchor" aria-label="anchor" href="#motor-imagery-example"></a>
+</h3>
+<p>The <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> uses 45 motor imagery trials from three <a href="https://yiming-s.github.io/DA4BCI/DATA.html">PhysioNet recordings</a>. Log power in two frequency bands across seven channels gives 14 features per trial. Compare ridge linear discriminant analysis (LDA) with and without CORAL, subspace alignment or parallel transport.</p>
+<p>After installing the package, run this command from a local copy of the repository. The included feature table works offline.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> examples/eeg/tutorial.R</span></code></pre></div>
+<p>This example uses the entire unlabeled target run during adaptation.</p>
+<p>To fit a whitening model on training data and apply it unchanged to new EEG recordings, see <a href="https://yiming-s.github.io/eegwhiten/" class="external-link">eegwhiten for R</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="online-eeg-decoding">Online EEG decoding<a class="anchor" aria-label="anchor" href="#online-eeg-decoding"></a>
 </h3>
 <p><code><a href="reference/recenter_update.html">recenter_update()</a></code> recenters one trial at a time from the current and earlier trials, without labels. It accepts a feature vector or a trial covariance matrix.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -285,6 +287,7 @@
 <h2 id="development-and-support">Development and support<a class="anchor" aria-label="anchor" href="#development-and-support"></a>
 </h2>
 <p>Clone this repository and open its root directory. Install <code>devtools</code>, then run <code>devtools::install_deps(dependencies = TRUE)</code> and <code><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">devtools::test()</a></code> in R.</p>
+<p>To rebuild the documentation and sitemap, install <code>pkgdown</code> and run <code>Rscript --vanilla pkgdown/build-site.R</code> from the repository root.</p>
 <p>Report issues with a minimal simulated example, input dimensions and package versions in <a href="https://github.com/Yiming-S/DA4BCI/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
@@ -306,7 +309,6 @@
 <p><a href="https://yimings.com.cn/portfolio/2024-r-package-da4bci/" class="external-link">Project page</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/NEWS.md" class="external-link">Changes</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link">MIT license</a></p>
 </div>
 </div>
-
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">

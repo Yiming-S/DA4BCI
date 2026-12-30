@@ -2,7 +2,7 @@
 
 The package code is MIT licensed. The EEG recordings come from Gerwin Schalk's [EEG Motor Movement/Imagery Dataset, version 1.0.0 (2009)](https://doi.org/10.13026/C28G6P), distributed by [PhysioNet](https://physionet.org/content/eegmmidb/1.0.0/) under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). See the [BCI2000 paper](https://pubmed.ncbi.nlm.nih.gov/15188875/) and [PhysioNet resource paper](https://doi.org/10.1038/s44360-026-00096-z).
 
-The Git checkout includes runs 01, 02, 04, 06, 08, 10, 12 and 14 for participants S001 and S002 under `data/MNE-eegbci-data/files/eegmmidb/1.0.0/`. Git source archives and the R package exclude these recordings. The [tutorial](examples/eeg/README.md) explains how the derived feature table was calculated. Both language editions include the same 45 rows in their tutorial directories.
+The Git checkout includes runs 01, 02, 04, 06, 08, 10, 12 and 14 for participants S001 and S002 under `data/MNE-eegbci-data/files/eegmmidb/1.0.0/`. Git source archives and the R package exclude these recordings. The [tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) explains how the derived feature table was calculated. Both language editions include the same 45 rows in their tutorial directories.
 
 ## Reproduce the EDF comparison from a source archive
 

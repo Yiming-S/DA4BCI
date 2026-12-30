@@ -1,12 +1,11 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
-<url><loc>https://yiming-s.github.io/DA4BCI/404.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/ALGORITHM_SELECTION_GUIDE.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/DATA.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/LICENSE-text.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/LICENSE.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/authors.html</loc></url>
-<url><loc>https://yiming-s.github.io/DA4BCI/google912734543313c333.html</loc></url>
-<url><loc>https://yiming-s.github.io/DA4BCI/index.html</loc></url>
-<url><loc>https://yiming-s.github.io/DA4BCI/news/index.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/news/</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/LW_covariance.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/align_riemannian_transport.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/compute_distance_matrix.html</loc></url>
@@ -31,7 +30,7 @@
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/euclidean_alignment.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/evaluate_shift.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/exp_map.html</loc></url>
-<url><loc>https://yiming-s.github.io/DA4BCI/reference/index.html</loc></url>
+<url><loc>https://yiming-s.github.io/DA4BCI/reference/</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/kmm_weights.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/label_shift_em.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/log_map.html</loc></url>
@@ -47,4 +46,3 @@
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/riemannian_mean.html</loc></url>
 <url><loc>https://yiming-s.github.io/DA4BCI/reference/sigma_med.html</loc></url>
 </urlset>
-

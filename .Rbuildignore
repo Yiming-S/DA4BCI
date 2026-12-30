@@ -8,6 +8,7 @@
 ^DA4BCI\.png$
 ^docs$
 ^_pkgdown\.yml$
+^pkgdown$
 ^data/MNE-eegbci-data$
 ^tests/pic$
 ^examples$

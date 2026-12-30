@@ -1,4 +1,7 @@
 url: https://yiming-s.github.io/DA4BCI/
+home:
+  title: EEG domain adaptation in R
+  description: Compare 11 methods for cross-session and cross-subject EEG domain adaptation in R. Align trial features and measure distribution shift with DA4BCI.
 template:
   bootstrap: 5
 navbar:
