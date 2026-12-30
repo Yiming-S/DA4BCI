@@ -53,11 +53,17 @@
 <p>Version 0.3.0</p>
 <p><a href="https://doi.org/10.5281/zenodo.25343487" class="external-link"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25343487.svg" alt="Zenodo DOI"></a> <a href="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/Yiming-S/DA4BCI/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main" alt="Tests"></a> <a href="#installation"><img src="https://img.shields.io/badge/R-4.4.0%2B-2557a7" alt="R version"></a> <a href="https://github.com/Yiming-S/DA4BCI/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-13795b" alt="MIT license"></a> <a href="https://yiming-s.github.io/DA4BCI/reference/"><img src="https://img.shields.io/badge/docs-R_reference-325570" alt="Documentation"></a> <a href="https://github.com/Yiming-S/DA4BCI-Python/blob/main/validation/README.md" class="external-link"><img src="https://img.shields.io/badge/R_%2B_Python-validation_guide-535a76" alt="Compare R and Python"></a></p>
 <p><strong>DA4BCI is an R package for EEG domain adaptation in brain-computer interfaces (BCIs).</strong> Compare 11 methods for aligning features across recording sessions or participants. Measure distribution shift before and after alignment with maximum mean discrepancy (MMD), energy distance or Wasserstein distance.</p>
-<p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="#methods">Methods</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://yiming-s.github.io/DA4BCI-Python/">Python documentation</a> · <a href="#authors-and-citation">Citation</a></p>
+<p><a href="#installation">Install</a> · <a href="#quick-start">Quick start</a> · <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">EEG tutorial</a> · <a href="https://yiming-s.github.io/DA4BCI/ALGORITHM_SELECTION_GUIDE.html">Choose a method</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a> · <a href="https://yiming-s.github.io/DA4BCI-Python/">Python documentation</a> · <a href="https://yiming-s.github.io/DA4BCI/authors.html#citation">Citation</a></p>
 <div class="float">
 <img src="reference/figures/da4bci-cover.svg" alt="CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058."><div class="figcaption">CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.</div>
 </div>
 <p>The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.</p>
+<div class="section level2">
+<h2 id="from-eeg-trials-to-features-in-r">From EEG trials to features in R<a class="anchor" aria-label="anchor" href="#from-eeg-trials-to-features-in-r"></a>
+</h2>
+<p>If your EEG signals need whitening, fit the transform on the training session with <a href="https://yiming-s.github.io/eegwhiten/" class="external-link">eegwhiten</a>. Use <a href="https://yiming-s.github.io/BCIFeatR/" class="external-link">BCIFeatR</a> to fit spatial filters on the training trials. Reuse the fitted transforms on the next session, then pass both feature matrices to DA4BCI, with one row per trial.</p>
+<p><a href="https://yimings.com.cn/eeg-cross-session-classification-in-r/" class="external-link">Follow the cross-session classification tutorial</a> · <a href="https://yimings.com.cn/portfolio/2024-r-package-da4bci/" class="external-link">DA4BCI project overview</a></p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -71,7 +77,7 @@
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<p>Start with <strong>two numeric feature matrices</strong>. Each row is a trial. Keep the same columns in the same order. The two domains can have different numbers of trials. For raw EEG files, start with the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">feature extraction example</a>.</p>
+<p>Start with <strong>two numeric feature matrices</strong>. The two sessions can have different numbers of trials. Keep the features in the same order. For an example with band power, see the <a href="https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md" class="external-link">PhysioNet feature extraction example</a>.</p>
 <p>The example changes the scale of three features. CORAL uses unlabeled target trials to align the source covariance with the target covariance.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://yiming-s.github.io/DA4BCI/">DA4BCI</a></span><span class="op">)</span></span>
@@ -141,7 +147,7 @@
 <p>After installing the package, run this command from a local copy of the repository. The included feature table works offline.</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">--vanilla</span> examples/eeg/tutorial.R</span></code></pre></div>
 <p>This example uses the entire unlabeled target run during adaptation.</p>
-<p>To fit a whitening model on training data and apply it unchanged to new EEG recordings, see <a href="https://yiming-s.github.io/eegwhiten/" class="external-link">eegwhiten for R</a>.</p>
+<p>To compare band power with spatial filters on motor imagery data, see the <a href="https://yiming-s.github.io/BCIFeatR/ALGORITHM_SELECTION_GUIDE.html" class="external-link">BCIFeatR guide to choosing EEG features</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="online-eeg-decoding">Online EEG decoding<a class="anchor" aria-label="anchor" href="#online-eeg-decoding"></a>
@@ -160,7 +166,7 @@
 <div class="section level2">
 <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a>
 </h2>
-<p><a href="https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md" class="external-link">Choose a method by shift type and available labels</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a></p>
+<p><a href="https://yiming-s.github.io/DA4BCI/ALGORITHM_SELECTION_GUIDE.html">Choose a method by shift type and available labels</a> · <a href="https://yiming-s.github.io/DA4BCI/reference/">R reference</a></p>
 <p>Call <code><a href="reference/domain_adaptation.html">domain_adaptation()</a></code> with the argument shown below. Here <code>p</code> is the input feature count. The output column count applies to both matrices. None of the eleven methods requires target class labels.</p>
 <table style="width:100%;" class="table">
 <colgroup>

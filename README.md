@@ -6,11 +6,17 @@ Version 0.3.0
 
 **DA4BCI is an R package for EEG domain adaptation in brain-computer interfaces (BCIs).** Compare 11 methods for aligning features across recording sessions or participants. Measure distribution shift before and after alignment with maximum mean discrepancy (MMD), energy distance or Wasserstein distance.
 
-[Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Methods](#methods) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python documentation](https://yiming-s.github.io/DA4BCI-Python/) · [Citation](#authors-and-citation)
+[Install](#installation) · [Quick start](#quick-start) · [EEG tutorial](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md) · [Choose a method](https://yiming-s.github.io/DA4BCI/ALGORITHM_SELECTION_GUIDE.html) · [R reference](https://yiming-s.github.io/DA4BCI/reference/) · [Python documentation](https://yiming-s.github.io/DA4BCI-Python/) · [Citation](https://yiming-s.github.io/DA4BCI/authors.html#citation)
 
 ![CORAL aligns the covariance ellipses of six simulated trials. The three-feature gap falls from 6.111107 to 0.000058.](man/figures/da4bci-cover.svg)
 
 The plot shows the first two features of the quick start on identical axes. The ellipses show one standard deviation along the principal axes. The covariance gap uses all three features.
+
+## From EEG trials to features in R
+
+If your EEG signals need whitening, fit the transform on the training session with [eegwhiten](https://yiming-s.github.io/eegwhiten/). Use [BCIFeatR](https://yiming-s.github.io/BCIFeatR/) to fit spatial filters on the training trials. Reuse the fitted transforms on the next session, then pass both feature matrices to DA4BCI, with one row per trial.
+
+[Follow the cross-session classification tutorial](https://yimings.com.cn/eeg-cross-session-classification-in-r/) · [DA4BCI project overview](https://yimings.com.cn/portfolio/2024-r-package-da4bci/)
 
 ## Installation
 
@@ -25,7 +31,7 @@ packageVersion("DA4BCI")
 
 ## Quick start
 
-Start with **two numeric feature matrices**. Each row is a trial. Keep the same columns in the same order. The two domains can have different numbers of trials. For raw EEG files, start with the [feature extraction example](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md).
+Start with **two numeric feature matrices**. The two sessions can have different numbers of trials. Keep the features in the same order. For an example with band power, see the [PhysioNet feature extraction example](https://github.com/Yiming-S/DA4BCI/blob/main/examples/eeg/README.md).
 
 The example changes the scale of three features. CORAL uses unlabeled target trials to align the source covariance with the target covariance.
 
@@ -96,7 +102,7 @@ Rscript --vanilla examples/eeg/tutorial.R
 
 This example uses the entire unlabeled target run during adaptation.
 
-To fit a whitening model on training data and apply it unchanged to new EEG recordings, see [eegwhiten for R](https://yiming-s.github.io/eegwhiten/).
+To compare band power with spatial filters on motor imagery data, see the [BCIFeatR guide to choosing EEG features](https://yiming-s.github.io/BCIFeatR/ALGORITHM_SELECTION_GUIDE.html).
 
 ### Online EEG decoding
 
@@ -115,7 +121,7 @@ Train the classifier on the source features minus their mean. For covariance mat
 
 ## Methods
 
-[Choose a method by shift type and available labels](https://github.com/Yiming-S/DA4BCI/blob/main/ALGORITHM_SELECTION_GUIDE.md) · [R reference](https://yiming-s.github.io/DA4BCI/reference/)
+[Choose a method by shift type and available labels](https://yiming-s.github.io/DA4BCI/ALGORITHM_SELECTION_GUIDE.html) · [R reference](https://yiming-s.github.io/DA4BCI/reference/)
 
 Call `domain_adaptation()` with the argument shown below. Here `p` is the input feature count. The output column count applies to both matrices. None of the eleven methods requires target class labels.
 
